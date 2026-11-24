@@ -26,3 +26,5 @@ Last but not least, I also want to thank everyone who helped me with the mod, es
 Writing this devlog was a very fun experience for me, and I hope you enjoyed reading it as much as I enjoyed writing it. I will try to keep it updated with any future updates or major changes to the mod. If you have any reports, questions or suggestions, feel free to reach out to me on Discord. I am always open to feedback and ideas for improving the mod. Thank you again for your support, and I hope you enjoy the mod!
 
 November 16, 2026. Been a while since I've added anything new. I've worked a little on the secret feature but I don't think it's time for it yet. But in the meantime, today I'm releasing the much anticipated feature of controlling building effects. Special thanks to 0belix and joergonix.
+
+November 24, 2026. A weird bug popped up. Some users (not me) have their Brand Changer go missing. After two days and emergency testing from ineed2p0op, Miguelito1988 and Toni, I was finally able to figure out why it happened. It's caused by the infamous variable "Preload/Defer" loading group. Glad to have it resolved tbh.

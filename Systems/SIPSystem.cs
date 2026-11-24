@@ -199,7 +199,7 @@ namespace AdvancedBuildingControl.Systems
             )
                 return;
 
-            var brandInData = DataRetriever
+            BrandDataInfo? brandInData = DataRetriever
                 .brandDataInfos.Where(v => v.Entity == companyData.m_Brand)
                 ?.FirstOrDefault();
 

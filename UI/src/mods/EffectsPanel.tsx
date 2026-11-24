@@ -341,15 +341,6 @@ const BuildLocalEntries = ({
                     step={10}
                     onCommit={newValue => {
                       update(modifier, { Radius: newValue });
-                      // if (radiusType === modifier.Type) {
-                      //   const options: EffectOptions = {
-                      //     Local: 1,
-                      //     EffectType: modifier.Type,
-                      //     Radius: newValue,
-                      //     Enabled: true,
-                      //   };
-                      //   ShowEffectOverlay(options);
-                      // }
                     }}
                   />
                   <ButtonGroup
@@ -587,6 +578,7 @@ const BuildCityEntries = ({
                     onCommit={newValue => {
                       update(modifier, { Range: newValue });
                     }}
+                    commitOnDragEnd={true}
                   />
                   <ButtonGroup
                     width={"90rem"}

@@ -19,9 +19,7 @@ namespace AdvancedBuildingControl
 
         public void OnLoad(UpdateSystem updateSystem)
         {
-            LogHelper.Init(Id, log);
-            LocaleHelper.Init(Id, Name, GetReplacements);
-            //UIHostHelper.Init(Id, uiHostName);
+            StarQHelper.Init(Id, Name, log, GetReplacements);
 
             Directory.CreateDirectory(DataDir);
             BackupDir = Path.Combine(DataDir, "BackupConfig");

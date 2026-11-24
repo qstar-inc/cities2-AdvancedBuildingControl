@@ -1,2 +1,2 @@
-- [FIX] Mod not loading on startup on new installs.
-- [FIX] Static Ploppable Builder not handled.
+- [FIX] Brand Changer panel missing.
+- [ADD] Debug Logging toggle in the Log tab.

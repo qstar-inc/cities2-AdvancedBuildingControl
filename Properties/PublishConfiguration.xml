@@ -6,7 +6,7 @@
 Modify buildings to your heart's content (within limits).
 
 ## Features:
-- Static Ploppable Builder: Create Static Ploppable variants of any buildings in-game. Requires **[Static Ploppables 01: Base Game](https://mods.paradoxplaza.com/mods/128043/Any)** (and its UI Dependency). If those are missing, the feature will be disabled but the rest of the mod will work fine.
+- Static Ploppable Builder: Create Static Ploppable variants of any buildings in-game. Requires **Static Ploppables 01: Base Game** (and its UI Dependency). If those are missing, the feature will be disabled but the rest of the mod will work fine.
 - Visual Randomizer: Randomize building's pseudo-random properties (per building). Let's players randomize the building's seed - reshuffling the colours and props like trees, fences, and billboards.
 - Brand Changer: Change brands on buildings (per building): Access any building with an active business, and instantly switch its brand (including the logo and the name) to any other brand available in the game, including those added by mods. Changes to brand is completely visual and does not affect simulation or products.
 - Property Customizer: Change building properties/component values (per save). This includes but not limited to: spawn level, upkeep, service consumption, service vehicle count, service workplace count, etc. Changes to properties are applied city wide and will affect the simulation.
@@ -15,8 +15,8 @@ Modify buildings to your heart's content (within limits).
 - [WIP] New ABC Panel in UMM: Future ABC features will requires more space than the current narrow panel can provide. A new panel is under construction to accomodate options related to prefab modifications, such as current Property Customizer and Effect Customizer.
 
 ## Requirements:
-- Unified Icon Library (ID: 74417) - Required for the icons used in the mod. Make sure to subscribe to it before using the mod.
-- Static Ploppables 01: Base Game (ID: 128043) - Optionally required to enable Static Ploppable Builder.
+- [Unified Icon Library](https://mods.paradoxplaza.com/mods/74417/Windows) (ID: 74417) - Required for the icons used in the mod. Make sure to subscribe to it before using the mod.
+- [Static Ploppables 01: Base Game](https://mods.paradoxplaza.com/mods/128043/Any) (ID: 128043) - Optionally required to enable Static Ploppable Builder.
 
 ## Planned Features for Future Updates:
 - ABC Panel in UMM: Move Property Customizer and Effect Customizer to a broader panel, along with more planned features such as duplicating and customizing functional buildings.
@@ -25,7 +25,7 @@ Modify buildings to your heart's content (within limits).
 - Building Maintenance: Set limits for garbage, mails, crimes and damages, and automatically cleanup the building when the limit is reached.
 - Secret Feature: There is a secret feature planned that I will not reveal until it's tested to be possible. But I can give you a hint, it is the feature of a popular Cities Skylines 1 mod.
 
-Read the DEVLOG for this project here: https://github.com/qstar-inc/cities2-AdvancedBuildingControl/blob/master/Devlog.md
+Read the DEVLOG for this project [here](https://github.com/qstar-inc/cities2-AdvancedBuildingControl/blob/master/Devlog.md).
 
 # Socials
 In addition to the links attached on the sidebar, I'm available to contact in all of the following platforms.
@@ -33,7 +33,7 @@ In addition to the links attached on the sidebar, I'm available to contact in al
 - Cities: Skylines Official Discord: [Thread](https://discord.com/channels/263634513861541888/1572158236788924446) | [Invitation](https://discord.com/citiesskylines)
 - Cities: Skylines Modding Discord: [Thread](https://discord.com/channels/1024242828114673724/1464858378747645983) | [Invitation](https://discord.gg/q3dzd4p5Hx)
 
-Built and published on 2026-11-19 10:59 UTC.</LongDescription>
+Built and published on 2026-11-24 18:15 UTC.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.png" />
   <Screenshot Value="Properties/Screenshot01.png" />
   <Screenshot Value="Properties/Screenshot02.png" />
@@ -44,11 +44,11 @@ Built and published on 2026-11-19 10:59 UTC.</LongDescription>
   <Screenshot Value="Properties/Screenshot07.jpg" />
   <Tag Value="Code Mod" />
   <ForumLink Value="" />
-  <ModVersion Value="2.3.2" />
+  <ModVersion Value="2.3.4" />
   <GameVersion Value="1.6.4*" />
   <Dependency Id="74417" />
-  <ChangeLog>- [FIX] Mod not loading on startup on new installs.
-- [FIX] Static Ploppable Builder not handled.</ChangeLog>
+  <ChangeLog>- [FIX] Brand Changer panel missing.
+- [ADD] Debug Logging toggle in the Log tab.</ChangeLog>
   <ExternalLink Type="github" Url="https://github.com/qstar-inc/cities2-AdvancedBuildingControl" />
   <ExternalLink Type="discord" Url="https://discord.gg/U2PSjUzUuF" />
   <ExternalLink Type="buymeacoffee" Url="https://buymeacoffee.com/starq" />

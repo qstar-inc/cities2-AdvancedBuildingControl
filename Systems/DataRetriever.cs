@@ -1,14 +1,12 @@
 using System;
 using System.Collections.Generic;
 using AdvancedBuildingControl.Bindings;
-using AdvancedBuildingControl.Models;
 using Colossal.Entities;
 using Colossal.Serialization.Entities;
 using Game;
 using Game.Prefabs;
 using Game.SceneFlow;
 using Game.UI;
-using Game.UI.InGame;
 using StarQ.Shared.Extensions;
 using Unity.Collections;
 using Unity.Entities;
@@ -55,7 +53,6 @@ namespace AdvancedBuildingControl.Systems
         //public static bool hasNewResourceData = false;
 
         //public static bool dataRetrieved = false;
-        public static bool firstTime = true;
 
         private static readonly object lock0 = new();
 
@@ -85,11 +82,10 @@ namespace AdvancedBuildingControl.Systems
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
         {
             base.OnGameLoadingComplete(purpose, mode);
-            if (firstTime)
-            {
-                CleanAndGetData();
-                firstTime = false;
-            }
+            if (WorldHelper.IsGame)
+                NeedUpdate = true;
+
+            CleanAndGetData();
         }
 
         void CleanAndGetData()
@@ -127,7 +123,7 @@ namespace AdvancedBuildingControl.Systems
                 if (hasNewBrandData)
                     LogHelper.SendLog(
                         $"BrandDataInfos retrieved: {brandDataInfos.Count}",
-                        LogLevel.DEV
+                        LogLevel.DEVD
                     );
                 NeedUpdate = false;
             }
@@ -144,7 +140,6 @@ namespace AdvancedBuildingControl.Systems
                     Allocator.Temp
                 );
 
-                hasNewBrandData = false;
                 int bCount = brandEntitiesFromQuery.Length;
                 if (brandDataInfos.Count == 0 || prevBrandEntityCount != bCount)
                 {
