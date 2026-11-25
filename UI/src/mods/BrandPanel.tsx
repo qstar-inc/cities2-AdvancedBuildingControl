@@ -5,7 +5,7 @@ import { AutoNavigationScope, FocusActivation } from "cs2/input";
 import { PanelSection, PanelSectionRow } from "cs2/ui";
 import { useCssLength } from "cs2/utils";
 import { FC, useCallback, useMemo } from "react";
-import { FindTranslation, nicifyVariableName } from "shared/lang";
+import { FindTranslation, GetAssetName, nicifyVariableName } from "shared/lang";
 import { PanelBase } from "shared/PanelBase";
 import {
   Divider,
@@ -103,7 +103,9 @@ export const RenderRow = ({
             {isCurrent && (
               <span className={brandStyles.BrandCurrent}>[Current] </span>
             )}
-            <span className={brandStyles.BrandName}>{brand.PrefabName}</span>
+            <span className={brandStyles.BrandName}>
+              {GetAssetName(brand.PrefabName)}
+            </span>
           </>
         }
         right={

@@ -1,2 +1,1 @@
-- [FIX] Brand Changer panel missing.
-- [ADD] Debug Logging toggle in the Log tab.
+- [FIX] Brand Changer panel showing prefab names instead of display names.

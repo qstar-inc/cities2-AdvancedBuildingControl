@@ -33,7 +33,7 @@ In addition to the links attached on the sidebar, I'm available to contact in al
 - Cities: Skylines Official Discord: [Thread](https://discord.com/channels/263634513861541888/1572158236788924446) | [Invitation](https://discord.com/citiesskylines)
 - Cities: Skylines Modding Discord: [Thread](https://discord.com/channels/1024242828114673724/1464858378747645983) | [Invitation](https://discord.gg/q3dzd4p5Hx)
 
-Built and published on 2026-11-24 18:15 UTC.</LongDescription>
+Built and published on 2026-11-25 20:07 UTC.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.png" />
   <Screenshot Value="Properties/Screenshot01.png" />
   <Screenshot Value="Properties/Screenshot02.png" />
@@ -44,11 +44,10 @@ Built and published on 2026-11-24 18:15 UTC.</LongDescription>
   <Screenshot Value="Properties/Screenshot07.jpg" />
   <Tag Value="Code Mod" />
   <ForumLink Value="" />
-  <ModVersion Value="2.3.4" />
+  <ModVersion Value="2.3.5" />
   <GameVersion Value="1.6.4*" />
   <Dependency Id="74417" />
-  <ChangeLog>- [FIX] Brand Changer panel missing.
-- [ADD] Debug Logging toggle in the Log tab.</ChangeLog>
+  <ChangeLog>- [FIX] Brand Changer panel showing prefab names instead of display names.</ChangeLog>
   <ExternalLink Type="github" Url="https://github.com/qstar-inc/cities2-AdvancedBuildingControl" />
   <ExternalLink Type="discord" Url="https://discord.gg/U2PSjUzUuF" />
   <ExternalLink Type="buymeacoffee" Url="https://buymeacoffee.com/starq" />
