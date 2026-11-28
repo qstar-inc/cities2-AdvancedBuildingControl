@@ -37,6 +37,7 @@ namespace AdvancedBuildingControl.Helpers
                 case UpdateValueType.HospitalData_MedicalHelicopterCapacity:
                 case UpdateValueType.HospitalData_PatientCapacity:
                 case UpdateValueType.HospitalData_TreatmentBonus:
+                case UpdateValueType.MailBoxData_MailCapacity:
                 case UpdateValueType.MaintenanceDepotData_MaintenanceType:
                 case UpdateValueType.MaintenanceDepotData_VehicleCapacity:
                 case UpdateValueType.ParkingFacilityData_RoadTypes:
@@ -71,12 +72,6 @@ namespace AdvancedBuildingControl.Helpers
                 case UpdateValueType.WorkplaceData_MinimumWorkersLimit:
                 case UpdateValueType.WorkplaceData_WorkConditions:
                     return ValueFormat.Int;
-                case UpdateValueType.BuildingPropertyData_AllowedSold:
-                case UpdateValueType.BuildingPropertyData_AllowedInput:
-                case UpdateValueType.BuildingPropertyData_AllowedManufactured:
-                case UpdateValueType.BuildingPropertyData_AllowedStored:
-                case UpdateValueType.StorageCompanyData_StoredResources:
-                    return ValueFormat.Ulong;
                 case UpdateValueType.BuildingPropertyData_SpaceMultiplier:
                 case UpdateValueType.CargoTransportStationData_WorkMultiplier:
                 case UpdateValueType.ConsumptionData_ElectricityConsumption:

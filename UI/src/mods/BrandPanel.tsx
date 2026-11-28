@@ -162,9 +162,7 @@ export const BrandPanel: FC<BrandPanelProps> = (props: BrandPanelProps) => {
     }
 
     const sortByName = (a: BrandDataInfo, b: BrandDataInfo) =>
-      FindTranslation(`Asset.NAME[${a.PrefabName}]`).localeCompare(
-        FindTranslation(`Asset.NAME[${b.PrefabName}]`),
-      );
+      GetAssetName(a.PrefabName).localeCompare(GetAssetName(b.PrefabName));
 
     supported.sort(sortByName);
     other.sort(sortByName);
@@ -204,7 +202,7 @@ export const BrandPanel: FC<BrandPanelProps> = (props: BrandPanelProps) => {
               <PanelSectionRow
                 uppercase={true}
                 left={CurrentBrandTitleText}
-                right={bldgBrandInfo.BrandName}
+                right={GetAssetName(bldgBrandInfo.BrandName)}
               />
               <PanelSectionRow
                 uppercase={true}

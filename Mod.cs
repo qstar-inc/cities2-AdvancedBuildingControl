@@ -2,10 +2,8 @@
 using System.IO;
 using AdvancedBuildingControl.Systems;
 using Colossal.IO.AssetDatabase;
-using Colossal.UI;
 using Game;
 using Game.Modding;
-using Game.SceneFlow;
 using StarQ.Shared.Extensions;
 using StarQ.Shared.Generators;
 
@@ -28,12 +26,7 @@ namespace AdvancedBuildingControl
             m_Setting.RegisterInOptionsUI();
             AssetDatabase.global.LoadSettings(Id, m_Setting, new Setting(this));
 
-            if (GameManager.instance.modManager.TryGetExecutableAsset(this, out var asset))
-                UIManager.defaultUISystem.AddHostLocation(
-                    uiHostName,
-                    Path.Combine(Path.GetDirectoryName(asset.path), "Icons"),
-                    false
-                );
+            ModHelper.RegisterIconsFolder(this, uiHostName);
 
             WorldHelper.GetSystem<DataRetriever>();
             WorldHelper.GetSystem<SaveStoreSystem>();

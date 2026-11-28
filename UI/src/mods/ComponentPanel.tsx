@@ -6,7 +6,7 @@ import {
 import { ClosePanel, componentPanelVisibleBinding } from "bindings/frontend";
 import { useValue } from "cs2/api";
 import { Number2 } from "cs2/bindings";
-import { FOCUS_AUTO, FOCUS_DISABLED, FocusDisabled } from "cs2/input";
+import { FocusDisabled, FOCUS_AUTO, FOCUS_DISABLED } from "cs2/input";
 import {
   Button,
   Dropdown,
@@ -15,11 +15,13 @@ import {
   PanelSection,
   PanelSectionRow,
   Scrollable,
+  Tooltip,
 } from "cs2/ui";
 import { GetAlternateDropdownText, GetComponentTooltip } from "functions/lang";
 import { GetFlags, isSingleSelect } from "functions/uvt";
 import { FC, ReactNode, useEffect, useMemo, useState } from "react";
 import { hasFlag, toggleFlag } from "shared/enum";
+import { TooltipBalloon } from "shared/helpers/tooltip-balloon";
 import { resetIcon } from "shared/icons";
 import { toolsIcon } from "shared/icons_uil";
 import { NumberInputSnippet, Switch } from "shared/InputSnippets";
@@ -135,7 +137,7 @@ const Int2Editor: FC<{
   value: Number2;
   valueType: UpdateValueType;
   field: string;
-  tooltip: string;
+  tooltip?: string;
   isCustom: boolean;
   originalText: string;
 }> = ({ value, valueType, field, tooltip, isCustom, originalText }) => {
@@ -236,7 +238,6 @@ const Section = ({
   original: string;
 }) => {
   const originalText = original == "" ? "" : ` (Original: ${original})`;
-  const tooltip = `${GetComponentTooltip(valueType)}`;
   if (valueType == UpdateValueType.SpawnableBuildingData_Level)
     return (
       <>
@@ -244,7 +245,6 @@ const Section = ({
           className={commonStyle.NoMarginVertical}
           disableFocus={true}
           subRow={true}
-          tooltip={tooltip}
           left={nicifyVariableName(field)}
           right={
             <FocusDisabled>
@@ -344,7 +344,6 @@ const Section = ({
           className={commonStyle.NoMarginVertical}
           disableFocus={true}
           subRow={true}
-          tooltip={tooltip}
           left={nicifyVariableName(field)}
           right={
             <>
@@ -400,7 +399,6 @@ const Section = ({
           className={commonStyle.NoMarginVertical}
           disableFocus={true}
           subRow={true}
-          tooltip={tooltip}
           left={nicifyVariableName(field)}
           right={
             <>
@@ -449,7 +447,6 @@ const Section = ({
         className={commonStyle.NoMarginVertical}
         disableFocus={true}
         subRow={true}
-        tooltip={tooltip}
         left={nicifyVariableName(field)}
         right={
           <>
@@ -474,7 +471,6 @@ const Section = ({
         className={commonStyle.NoMarginVertical}
         disableFocus={true}
         subRow={true}
-        tooltip={tooltip}
         left={nicifyVariableName(field)}
         right={
           <>
@@ -499,7 +495,6 @@ const Section = ({
         value={value}
         valueType={valueType}
         field={field}
-        tooltip={tooltip}
         isCustom={isCustom}
         originalText={originalText}
       />
@@ -510,7 +505,6 @@ const Section = ({
     <PanelSectionRow
       disableFocus={true}
       subRow={true}
-      tooltip={tooltip}
       left={nicifyVariableName(field)}
       right={
         <>
@@ -634,29 +628,41 @@ export const ComponentPanel: FC<ComponentPanelProps> = (
                     expandFromContent={true}
                     focusKey={FOCUS_AUTO}
                   >
-                    {objChildren.map(c => (
-                      <div
-                        key={c.key}
-                        style={{
-                          display: "flex",
-                          padding: "0",
-                          height: "32rem",
-                        }}
-                      >
-                        <Section
-                          sectionKey={c.key}
-                          base={baseX}
-                          field={c.field}
-                          active={
-                            (bldgComponentInfo as any)[objBase] as boolean
-                          }
-                          isCustom={c.isCustom}
-                          original={c.original}
-                          value={(bldgComponentInfo as any)[c.key]}
-                          valueType={c.valueTypeInt}
-                        />
-                      </div>
-                    ))}
+                    {objChildren.map(c => {
+                      const tooltip = GetComponentTooltip(c.valueTypeInt);
+                      return (
+                        <div
+                          key={c.key}
+                          style={{
+                            display: "flex",
+                            padding: "0",
+                            height: "32rem",
+                          }}
+                        >
+                          <Tooltip
+                            balloonUiTarget={TooltipBalloon(
+                              `abc.comp.tooltip.${c.field}`,
+                              { direction: "right" },
+                            )}
+                            tooltip={tooltip}
+                            children={
+                              <Section
+                                sectionKey={c.key}
+                                base={baseX}
+                                field={c.field}
+                                active={
+                                  (bldgComponentInfo as any)[objBase] as boolean
+                                }
+                                isCustom={c.isCustom}
+                                original={c.original}
+                                value={(bldgComponentInfo as any)[c.key]}
+                                valueType={c.valueTypeInt}
+                              />
+                            }
+                          />
+                        </div>
+                      );
+                    })}
                   </PanelFoldout>
                 );
               })}

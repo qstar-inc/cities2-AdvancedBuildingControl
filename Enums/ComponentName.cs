@@ -21,6 +21,7 @@ namespace AdvancedBuildingControl.Enums
         GarbagePoweredData,
         GroundWaterPoweredData,
         HospitalData,
+        MailBoxData,
         MaintenanceDepotData,
         ParkData,
         ParkingFacilityData,

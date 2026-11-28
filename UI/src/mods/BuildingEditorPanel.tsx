@@ -1,34 +1,27 @@
 import {
-  togglePanel,
-  PanelIndex,
-  buildingEditorVisibleBinding,
-} from "bindings/frontend";
-import { useValue } from "cs2/api";
-import { PanelBase } from "shared/PanelBase";
-import mod from "mod.json";
-import { toolsIcon } from "shared/icons_uil";
-import { PanelSectionRow, Scrollable } from "cs2/ui";
-import { SearchField } from "shared/vanilla-modules/game-ui/editor/widgets/search-field/search-field";
-import {
-  ToolButton,
-  useUniformSizeProvider,
-  VanillaVirtualList,
-} from "shared/vanilla";
-import {
   EditorBuildingAssetPacks$,
   EditorBuildings$,
   EditorBuildingSources$,
 } from "bindings/backend";
-import { Section } from "shared/vanilla-modules/game-ui/common/section/section";
+import {
+  buildingEditorVisibleBinding,
+  PanelIndex,
+  togglePanel,
+} from "bindings/frontend";
+import { useValue } from "cs2/api";
+import { PanelSectionRow } from "cs2/ui";
+import { entityKey, useCssLength } from "cs2/utils";
+import mod from "mod.json";
 import { FC, memo, useCallback, useMemo, useState } from "react";
+import { toolsIcon } from "shared/icons_uil";
+import { FindTranslation } from "shared/lang";
+import { PanelBase } from "shared/PanelBase";
+import { ToolButton, useUniformSizeProvider } from "shared/vanilla";
 import {
   playSound,
   UISound,
 } from "shared/vanilla-modules/game-ui/common/data-binding/audio-bindings";
-import { AutoNavigationScope, FocusActivation } from "cs2/input";
-import { entityKey, useCssLength } from "cs2/utils";
 import { EditorBuilding } from "types/EditorBuilding";
-import { FindTranslation } from "shared/lang";
 
 const ROW_HEIGHT = 30;
 const CONTENT_HEIGHT = "635rem";

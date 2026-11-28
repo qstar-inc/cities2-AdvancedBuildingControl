@@ -1,11 +1,12 @@
 // SUMPanelButton.tsx (mod-specific)
 import {
+  buildingEditorVisibleBinding,
   PanelIndex,
   togglePanel,
-  buildingEditorVisibleBinding,
 } from "bindings/frontend";
 import { useValue } from "cs2/api";
 import * as l10n from "cs2/l10n";
+import mod from "mod.json";
 import { toolsIcon } from "shared/icons_uil";
 import { initTranslationService } from "shared/lang";
 import { UMMButton } from "shared/UMMButton";
@@ -22,7 +23,7 @@ export const ABCPanelButton = () => {
       selected={visibleBinding}
       onToggle={() => togglePanel(PanelIndex.BuildingEditor)}
       icon={toolsIcon}
-      tooltip="Open Advanced Building Editor"
+      tooltip={mod.name}
     />
   );
 };

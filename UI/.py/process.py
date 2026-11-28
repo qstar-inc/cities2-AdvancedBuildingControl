@@ -1,30 +1,61 @@
+import re
 from pathlib import Path
+
+STRICT_PREFAB_COMPS = False
+
+COLUMNS = [
+    "comp_name",
+    "field_name",
+    "field_type",
+    "enum_base",
+    "enum_flag",
+    "id",
+    "apl",
+    "min",
+    "max",
+    "x",
+    "prefab_comp",
+    "prefab_field",
+    "prefab_field_type",
+    "bpl",
+]
+COL_COUNT = 14
 
 INPUT_FILE = Path(__file__).parent / "comp.txt"
 
 CURRENT_FOLDER = Path(__file__).parent
 
-ENUMS_FOLDER = CURRENT_FOLDER.parent.parent / "Enums"
-ENUMS_FOLDER.mkdir(exist_ok=True)
+PRIMITIVE_TYPES = {
+    "float",
+    "double",
+    "int",
+    "int2",
+    "bool",
+    "short",
+    "sbyte",
+    "byte",
+    "ushort",
+    "uint",
+    "long",
+    "ulong",
+}
+ULONG_ENUMS = {"Resource"}
 
-BINDINGS_FOLDER = CURRENT_FOLDER.parent.parent / "Bindings"
-BINDINGS_FOLDER.mkdir(exist_ok=True)
 
-HELPERS_FOLDER = CURRENT_FOLDER.parent.parent / "Helpers"
-HELPERS_FOLDER.mkdir(exist_ok=True)
+def make_dir(path: Path) -> Path:
+    path.mkdir(exist_ok=True)
+    return path
 
-SYSTEMS_FOLDER = CURRENT_FOLDER.parent.parent / "Systems"
-SYSTEMS_FOLDER.mkdir(exist_ok=True)
 
-# EXTENSIONS_FOLDER = CURRENT_FOLDER.parent.parent / "Extensions"
-# EXTENSIONS_FOLDER.mkdir(exist_ok=True)
+ENUMS_FOLDER = make_dir(CURRENT_FOLDER.parent.parent / "Enums")
+BINDINGS_FOLDER = make_dir(CURRENT_FOLDER.parent.parent / "Bindings")
+HELPERS_FOLDER = make_dir(CURRENT_FOLDER.parent.parent / "Helpers")
+SYSTEMS_FOLDER = make_dir(CURRENT_FOLDER.parent.parent / "Systems")
+UI_WRITER_FOLDER = make_dir(CURRENT_FOLDER.parent / "src" / "types")
 
-UI_WRITER_FOLDER = CURRENT_FOLDER.parent / "src" / "types"
-UI_WRITER_FOLDER.mkdir(exist_ok=True)
-
+BldgComponentInfo_FILE = BINDINGS_FOLDER / "BldgComponentInfo.cs"
 UpdateValueType_FILE = ENUMS_FOLDER / "UpdateValueType.cs"
 ComponentName_FILE = ENUMS_FOLDER / "ComponentName.cs"
-BldgComponentInfo_FILE = BINDINGS_FOLDER / "BldgComponentInfo.cs"
 ComponentName_Get_FILE = HELPERS_FOLDER / "ComponentName_Get.cs"
 Helper_TryLimit_FILE = HELPERS_FOLDER / "UVTHelper_TryLimit.cs"
 ValueFormat_Get_FILE = HELPERS_FOLDER / "ValueFormat_Get.cs"
@@ -44,7 +75,13 @@ def comp_lower(comp_name: str) -> str:
     return comp_name[0].lower() + comp_name[1:]
 
 
+def prefab_var(prefab_comp: str) -> str:
+    return f"p_{comp_lower(prefab_comp)}"
+
+
 def utv_conv(field_type: str) -> str:
+    if field_type == "RoadTypes":
+        field_type = "Game.Net.RoadTypes"
     return {
         "float": "UVTHelper.ConvertToFloat(modifiedValue)",
         "int": "UVTHelper.ConvertToInt(modifiedValue)",
@@ -97,97 +134,165 @@ def defsBackend(field_type: str) -> str:
     }.get(field_type, f"0")
 
 
-def group_fields_by_type(components: dict) -> dict:
-    grouped = {}
-
-    for _, comp_info in components.items():
-        for field in comp_info["fields"]:
-            field_type = valueFormatCS(field["type"])
-            comp = {
-                "f_type": field["type"],
-                "full_name": field["full"],
-                "min": field["min"],
-                "max": field["max"],
-            }
-
-            grouped.setdefault(field_type, []).append(comp)
-    return grouped
-
-
-def get_apl_bool(apl) -> bool:
+def to_bool(value) -> bool:
     try:
-        if apl is None or str(apl).strip() == "":
+        if value is None or str(value).strip() == "":
             return False
-        return int(apl) == 1
+        return int(value) == 1
     except (ValueError, TypeError):
         return False
 
 
+def split_multi(value: str) -> list[str]:
+    return [p.strip() for p in re.split(r"[/,;|]", value) if p.strip()]
+
+
+def group_fields(components: dict, key_fn) -> dict:
+    grouped: dict = {}
+    for comp_info in components.values():
+        for field in comp_info["fields"]:
+            grouped.setdefault(key_fn(field), []).append(field)
+    return grouped
+
+
+def data_cast(field: dict) -> str:
+    """Cast for the data (component) field, driven by enum_base."""
+    if field["enum_base"] == "":
+        return ""
+    if field["enum_base"] != "ulong" and field["type"] != "Resource":
+        return "(int)"
+    return "(ulong)"
+
+
+def prefab_cast(field: dict) -> str:
+    """Cast for the prefab field, driven by prefab_field_type only."""
+    p_type = field["prefab_type"]
+    if p_type == "":
+        return data_cast(field)
+    if p_type in PRIMITIVE_TYPES:
+        return ""
+    if p_type in ULONG_ENUMS:
+        return "(ulong)"
+    return "(int)"
+
+
+def original_block(field: dict, lower: str) -> str:
+    name = field["name"]
+
+    if field["bpl"]:
+        return "originalValue = AlternateGetOriginal(prefabBase, valueType);"
+
+    data_expr = f"UVTHelper.ConvertToLong({data_cast(field)}{lower}.{name})"
+
+    if field["prefab_comps"]:
+        p = prefab_var(field["prefab_comps"][0])
+        p_field = field["prefab_fields"][0] if field["prefab_fields"] else name
+        prefab_expr = f"UVTHelper.ConvertToLong({prefab_cast(field)}{p}.{p_field})"
+        if STRICT_PREFAB_COMPS:
+            return f"originalValue = {prefab_expr};"
+        return f"originalValue = {p} != null ? {prefab_expr} : {data_expr};"
+
+    return f"originalValue = {data_expr}; // WARNING: no prefab source"
+
+
 def parse_file(path: Path) -> dict:
-    components = {}
+    components: dict = {}
 
     with path.open(encoding="utf-8") as f:
         for line_no, line in enumerate(f, 1):
             line = line.rstrip("\n")
-            if not line:
+            if not line.strip():
                 continue
 
             parts = line.split("\t")
-            if len(parts) < 6:
+            if len(parts) < COL_COUNT:
                 raise ValueError(
-                    f"Line {line_no}: Expected 6 columns, got {len(parts)}"
+                    f"Line {line_no}: Expected {COL_COUNT} columns, got {len(parts)}"
                 )
 
-            (
-                comp_name,
-                field_name,
-                field_type,
-                enum_base,
-                enum_flag,
-                id_,
-                apl,
-                min,
-                max,
-                x,
-            ) = parts
+            row = dict(zip(COLUMNS, (p.strip() for p in parts)))
 
-            if x.strip().lower() == "x":
+            if row["x"].lower() == "x":
                 continue
 
+            comp_name = row["comp_name"]
             if comp_name not in components:
                 components[comp_name] = {
                     "name": comp_name,
                     "lower": comp_lower(comp_name),
                     "fields": [],
+                    "prefab_comps": [],
                 }
 
-            short = field_short(field_name)
+            short = field_short(row["field_name"])
+
+            bpl = to_bool(row["bpl"])
+            if not bpl:
+                prefab_comps = split_multi(row["prefab_comp"])
+            else:
+                prefab_comps = []
 
             components[comp_name]["fields"].append(
                 {
-                    "name": field_name,
+                    "name": row["field_name"],
                     "short": short,
                     "full": f"{comp_name}_{short}",
-                    "type": field_type,
-                    "id": id_,
-                    "apl": get_apl_bool(apl),
-                    "min": min,
-                    "max": max,
-                    "enum_base": enum_base,
-                    "enum_flag": enum_flag,
+                    "type": row["field_type"],
+                    "id": row["id"],
+                    "apl": to_bool(row["apl"]),
+                    "bpl": bpl,
+                    "min": row["min"],
+                    "max": row["max"],
+                    "enum_base": row["enum_base"],
+                    "enum_flag": row["enum_flag"],
+                    "prefab_comps": prefab_comps,
+                    "prefab_fields": split_multi(row["prefab_field"]),
+                    "prefab_type": row["prefab_field_type"],
                 }
             )
-    components = {name: comp for name, comp in components.items() if comp["fields"]}
 
-    return components
+            for p in prefab_comps:
+                if p not in components[comp_name]["prefab_comps"]:
+                    components[comp_name]["prefab_comps"].append(p)
+
+    return {name: comp for name, comp in components.items() if comp["fields"]}
+
+
+comp_comp_lower = comp_lower
+
+
+def validate(components: dict) -> None:
+    seen_ids: dict = {}
+    seen_names: dict = {}
+    problems = []
+    for comp in components.values():
+        for field in comp["fields"]:
+            if field["id"] in seen_ids:
+                problems.append(
+                    f"duplicate id {field['id']}: {seen_ids[field['id']]} / {field['full']}"
+                )
+            seen_ids[field["id"]] = field["full"]
+            if field["full"] in seen_names:
+                problems.append(f"duplicate name {field['full']}")
+            seen_names[field["full"]] = True
+            if not field["id"].isdigit():
+                problems.append(f"non-numeric id for {field['full']}: '{field['id']}'")
+    if problems:
+        raise ValueError("comp.txt problems:\n  " + "\n  ".join(problems))
+
+
+def write_file(path: Path, text: str) -> None:
+    path.write_text(text, encoding="utf-8")
+    print(f"{path} created")
 
 
 if __name__ == "__main__":
     data = parse_file(INPUT_FILE)
-    grouped_by_type = group_fields_by_type(data)
+    validate(data)
+    grouped_by_format = group_fields(data, lambda f: valueFormatCS(f["type"]))
+    grouped_by_type = group_fields(data, lambda f: f["type"])
 
-    text1 = """
-namespace AdvancedBuildingControl.Enums
+    text1 = """namespace AdvancedBuildingControl.Enums
 {
     public enum UpdateValueType : ushort
     {
@@ -195,8 +300,7 @@ namespace AdvancedBuildingControl.Enums
         _None = 0,
         _All = 1,
 """
-    text2 = """
-namespace AdvancedBuildingControl.Enums
+    text2 = """namespace AdvancedBuildingControl.Enums
 {
     public enum ComponentName
     {
@@ -204,22 +308,21 @@ namespace AdvancedBuildingControl.Enums
 
         //start
 """
-    text3 = """
-using AdvancedBuildingControl.Enums;
+    text3 = """using AdvancedBuildingControl.Enums;
 
 namespace AdvancedBuildingControl.Helpers
+{
+    public partial class UVTHelper
     {
-        public partial class UVTHelper
+        public static ComponentName GetComponentName(UpdateValueType updateValueType)
         {
-            public static ComponentName GetComponentName(UpdateValueType updateValueType)
+            switch (updateValueType)
             {
-                switch (updateValueType)
-                {
-                    case UpdateValueType._None:
-                    case UpdateValueType._All:
-                        break;
+                case UpdateValueType._None:
+                case UpdateValueType._All:
+                    break;
 
-                    // start
+                // start
 """
     text4 = """using System;
 using AdvancedBuildingControl.Enums;
@@ -231,42 +334,39 @@ namespace AdvancedBuildingControl.Helpers
 """
 
     def text5_f(v1: str):
-        return f"""
-using AdvancedBuildingControl.Enums;
+        return f"""using AdvancedBuildingControl.Enums;
 
 namespace AdvancedBuildingControl.Helpers
+{{
+    public partial class UVTHelper
     {{
-        public partial class UVTHelper
+        public static ValueFormat GetValueFormat(UpdateValueType updateValueType)
         {{
-            public static ValueFormat GetValueFormat(UpdateValueType updateValueType)
+            switch (updateValueType)
             {{
-                switch (updateValueType)
-                {{
-                    case UpdateValueType._None:
-                    case UpdateValueType._All:
-                        break;
+                case UpdateValueType._None:
+                case UpdateValueType._All:
+                    break;
 
-                    // start
-                    {v1}
-                    //end
-                }}
-    
-                return ValueFormat.Unknown;
+                // start
+{v1}                //end
             }}
+
+            return ValueFormat.Unknown;
         }}
     }}
+}}
 """
 
     text5 = ""
 
     text6 = """using Colossal.UI.Binding;
-using Game.Economy;
 using Game.Net;
 using Game.Prefabs;
 using Game.Simulation;
 using Game.Vehicles;
-using Unity.Mathematics;
 using StarQ.Shared.Extensions;
+using Unity.Mathematics;
 
 namespace AdvancedBuildingControl.Bindings
 {
@@ -284,14 +384,11 @@ namespace AdvancedBuildingControl.Bindings
 using AdvancedBuildingControl.Helpers;
 using Colossal.Entities;
 using Game;
-using Game.Economy;
-using Game.Net;
 using Game.Prefabs;
 using Game.Simulation;
 using Game.Vehicles;
 using StarQ.Shared.Extensions;
 using Unity.Entities;
-using Unity.Mathematics;
 
 namespace AdvancedBuildingControl.Systems
 {
@@ -299,6 +396,7 @@ namespace AdvancedBuildingControl.Systems
     {
         public bool TryApply(
             Entity selectedPrefab,
+            PrefabBase prefabBase,
             UpdateValueType valueType,
             long modifiedValue,
             out long originalValue
@@ -306,33 +404,33 @@ namespace AdvancedBuildingControl.Systems
         {
             originalValue = -1L;
             LogHelper.SendLog($"TryApply: {valueType}, {modifiedValue}", LogLevel.DEVD);
+            if (prefabBase == null)
+                return false;
             ComponentName componentName = UVTHelper.GetComponentName(valueType);
 """
     text7_2 = ""
-    text7_3 = """
-//end
+    text7_3 = """            //end
 
-switch (componentName)
-{
-    case ComponentName._None:
-        return false;
+            switch (componentName)
+            {
+                case ComponentName._None:
+                    return false;
 
-    //start
+                //start
 """
     text7_4 = ""
-    text7_5 = """
-    //end
-    default:
-        break;
-}
+    text7_5 = """                //end
+                default:
+                    break;
+            }
 
-switch (valueType)
-{
-    case UpdateValueType._None:
-        return true;
-    case UpdateValueType._All:
-        return true;
-    //start
+            switch (valueType)
+            {
+                case UpdateValueType._None:
+                    return true;
+                case UpdateValueType._All:
+                    return true;
+                //start
 """
     text7_6 = ""
     text8 = """
@@ -370,128 +468,145 @@ export const getValueType = (v: UpdateValueType) => {{
 """
 
     text9_1 = ""
-    text9_2 = ""
 
     text10 = """
 export enum UpdateValueType {
   _None = 0,
   _All = 1,
 """
-
+    declared_prefab_vars: set = set()
+    bpl_fields: list = []
+    fallback_fields: list = []
+    text7_x = ""
     for comp, info in data.items():
         lower = info["lower"]
-        text2 += f"{comp},"
+        text2 += f"        {comp},\n"
         text3_1 = ""
-        text6 += f"public bool {comp} {{ get; set; }} = false;"
-        text7_2 += f"{comp} {lower} = default;"
-        text7_4 += f"case ComponentName.{comp}: if (!EntityManager.TryGetComponent(selectedPrefab, out {lower})) return false; break;"
+        text6 += f"        public bool {comp} {{ get; set; }} = false;\n"
+        text7_2 += f"            {comp} {lower} = default;\n"
+        for p in info["prefab_comps"]:
+            if p not in declared_prefab_vars:
+                declared_prefab_vars.add(p)
+                text7_x += f"            {p} {prefab_var(p)} = default;\n"
+
+        conds = [f"!EntityManager.TryGetComponent(selectedPrefab, out {lower})"]
+        prefab_gets = ""
+
+        for p in info["prefab_comps"]:
+            if STRICT_PREFAB_COMPS:
+                conds.append(f"!prefabBase.TryGet(out {prefab_var(p)})")
+            else:
+                prefab_gets += (
+                    f"prefabBase.TryGet(out {prefab_var(p)});\n                    "
+                )
+
+        text7_4 += (
+            f"                case ComponentName.{comp}:\n"
+            f"                    if ({' || '.join(conds)})\n"
+            f"                        return false;\n"
+            f"                    {prefab_gets}break;\n"
+        )
+
         xpl = ""
-        text6_1 += f"writer.PropertyName(nameof({comp}));writer.Write({comp});"
+        text6_1 += f"            writer.PropertyName(nameof({comp}));\n            writer.Write({comp});\n"
         text9_1 += f"  {comp}: boolean;\n"
 
         # print(comp)
         for field in info["fields"]:
-            id = field["id"]
+            id_ = field["id"]
             full = field["full"]
             f_type = field["type"]
             name = field["name"]
-            min = field["min"]
-            max = field["max"]
-            text1 += f"{full} = {id},"
-            text3_1 += f"case UpdateValueType.{full}:"
-            text6 += f"public {f_type} {full} {{ get; set; }} = {defsBackend(f_type)};"
+
+            text1 += f"        {full} = {id_},\n"
+            text3_1 += f"                case UpdateValueType.{full}:\n"
+            text6 += f"        public {f_type} {full} {{ get; set; }} = {defsBackend(f_type)};\n"
+
             apl = (
                 "AdditionalPostApply(selectedPrefab, modifiedValue, valueType);"
                 if field["apl"]
                 else ""
             )
-            enum_base = ""
+
             writer_write = f"{full}"
+
             if field["enum_base"] != "":
                 if field["enum_base"] != "ulong" and f_type != "Resource":
-                    enum_base = "(int)"
                     writer_write = f"(int){writer_write}"
                 else:
-                    enum_base = "(ulong)"
                     writer_write = f"((ulong){writer_write}).ToString()"
+
+            if field["bpl"]:
+                bpl_fields.append(full)
+            elif not field["prefab_comps"]:
+                fallback_fields.append(full)
+
             text7_6 += f"""
                 case UpdateValueType.{full}:
-                    {f_type} orig_{full} = {lower}.{name};
-                    originalValue = UVTHelper.ConvertToLong({enum_base}orig_{full});                    
-                    {info["lower"]}.{name} = {utv_conv(f_type)};
+                    {original_block(field, lower)}
+                    {lower}.{name} = {utv_conv(f_type)};
                     EntityManager.SetOrAdd(selectedPrefab, {lower});{apl}
                     return true;
 """
             xpl += f"c.{full} = {lower}.{name};"
             if f_type == "float":
                 writer_write = f"MathHelper.Float2Double({writer_write})"
-            text6_1 += (
-                f"writer.PropertyName(nameof({full}));writer.Write({writer_write});"
-            )
+            text6_1 += f"            writer.PropertyName(nameof({full}));\n            writer.Write({writer_write});\n"
+
             text9_1 += f"  {full}: {valueFormatJS(f_type)};"
-            # text9_2 += f"  {full}: ValueFormat.{valueFormatCS(f_type)};"
-            text10 += f"{full} = {id},"
-            # print(field)
-        text3 += f"{text3_1} return ComponentName.{comp};"
+            text10 += f"{full} = {id_},"
+
+        text3 += f"{text3_1}                    return ComponentName.{comp};\n"
         text8 += f"""if (EntityManager.TryGetComponent(selectedPrefab, out {comp} {lower}))
 {{
     c.{comp} = true;
     {xpl}
 }}"""
+    text7_2 += text7_x
 
-    for f_type, item in grouped_by_type.items():
-        text5_1 = ""
-        text4_1 = ""
-        ftypeX = item[0]["f_type"]
-        text4_1a = f"""
-        public static void TryLimit(UpdateValueType updateValueType, ref {ftypeX} value)
+    for fmt, items in grouped_by_format.items():
+        for field in items:
+            text5 += f"                case UpdateValueType.{field['full']}:\n"
+        text5 += f"                    return ValueFormat.{fmt};\n"
+
+    for f_type, items in grouped_by_type.items():
+        body = ""
+        for field in items:
+            if not (field["min"] or field["max"]):
+                continue
+            body += f"                case UpdateValueType.{field['full']}:\n                    clamp = true;\n"
+            if field["min"]:
+                body += f"                    min = {field['min']};\n"
+            if field["max"]:
+                body += f"                    max = {field['max']};\n"
+            body += "                    break;\n"
+        if body:
+            text4 += f"""        public static void TryLimit(UpdateValueType updateValueType, ref {f_type} value)
         {{
             bool clamp;
-            {ftypeX} min = {ftypeX}.MinValue;
-            {ftypeX} max = {ftypeX}.MaxValue;
+            {f_type} min = {f_type}.MinValue;
+            {f_type} max = {f_type}.MaxValue;
             switch (updateValueType)
             {{
-"""
-        text4_1b = """
-            
+{body}
                 default:
                     return;
-            }
+            }}
             if (clamp)
-                Math.Clamp(value, min, max);
-        }
+                value = Math.Clamp(value, min, max);
+        }}
+
 """
 
-        for field in item:
-            min = field["min"]
-            max = field["max"]
-            text5 += f"case UpdateValueType.{field["full_name"]}:"
-
-            if len(min) > 0 or len(max) > 0:
-                if text4_1 == "":
-                    text4_1 = text4_1a
-                text4_1 += f"case UpdateValueType.{field["full_name"]}: clamp = true;"
-                if len(min) > 0:
-                    text4_1 += f"min = {min};"
-                if len(max) > 0:
-                    text4_1 += f"max = {max};"
-                text4_1 += "break;"
-        if text4_1 != "":
-            text4 += text4_1 + text4_1b
-        text5 += f"{text5_1} return ValueFormat.{f_type};"
-
-    text1 += """
-        //end
+    text1 += """        //end
     }
 }
 """
-    text2 += """
-        //end
+    text2 += """        //end
     }
 }
 """
-    text3 += """
-                //end
+    text3 += """                //end
             }
 
             return ComponentName._None;
@@ -499,15 +614,13 @@ export enum UpdateValueType {
     }
 }
 """
-    text4 += """
-    }
+    text4 += """    }
 }
 """
     text6 += """
         //end
 """
-    text6_1 += """
-            //end
+    text6_1 += """            //end
             writer.TypeEnd();
         }
     }
@@ -531,33 +644,24 @@ export enum UpdateValueType {
 }"""
     text10 += "}"
 
-    with UpdateValueType_FILE.open("w", encoding="utf-8") as f:
-        f.write(text1)
-    print(f"{UpdateValueType_FILE} created")
-    with ComponentName_FILE.open("w", encoding="utf-8") as f:
-        f.write(text2)
-    print(f"{ComponentName_FILE} created")
-    with ComponentName_Get_FILE.open("w", encoding="utf-8") as f:
-        f.write(text3)
-    print(f"{ComponentName_Get_FILE} created")
-    with Helper_TryLimit_FILE.open("w", encoding="utf-8") as f:
-        f.write(text4)
-    print(f"{Helper_TryLimit_FILE} created")
-    with ValueFormat_Get_FILE.open("w", encoding="utf-8") as f:
-        f.write(text5_f(text5))
-    print(f"{ValueFormat_Get_FILE} created")
-    with BldgComponentInfo_FILE.open("w", encoding="utf-8") as f:
-        f.write(text6 + text6_1)
-    print(f"{BldgComponentInfo_FILE} created")
-    with TryApply_FILE.open("w", encoding="utf-8") as f:
-        f.write(text7)
-    print(f"{TryApply_FILE} created")
-    with SIP_Comp_FILE.open("w", encoding="utf-8") as f:
-        f.write(text8)
-    print(f"{SIP_Comp_FILE} created")
-    with UI_Writer_FILE.open("w", encoding="utf-8") as f:
-        f.write(text9_f(text9_1, text5))
-    print(f"{UI_Writer_FILE} created")
-    with UI_UVT_Type_FILE.open("w", encoding="utf-8") as f:
-        f.write(text10)
-    print(f"{UI_UVT_Type_FILE} created")
+    write_file(UpdateValueType_FILE, text1)
+    write_file(ComponentName_FILE, text2)
+    write_file(ComponentName_Get_FILE, text3)
+    write_file(Helper_TryLimit_FILE, text4)
+    write_file(ValueFormat_Get_FILE, text5_f(text5))
+    write_file(BldgComponentInfo_FILE, text6 + text6_1)
+    write_file(TryApply_FILE, text7)
+    write_file(SIP_Comp_FILE, text8)
+    write_file(UI_Writer_FILE, text9_f(text9_1, text5))
+    write_file(UI_UVT_Type_FILE, text10)
+
+    if bpl_fields:
+        print("\nImplement these in AlternateGetOriginal (bpl):")
+        for name in bpl_fields:
+            print(f"  UpdateValueType.{name}")
+    if fallback_fields:
+        print(
+            "\nNo prefab source, original read from the entity (may already be modified):"
+        )
+        for name in fallback_fields:
+            print(f"  {name}")

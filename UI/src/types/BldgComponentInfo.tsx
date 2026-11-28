@@ -10,10 +10,6 @@ export interface BldgComponentInfo {
   BatteryData_PowerOutput: number;
   BuildingPropertyData: boolean;
   BuildingPropertyData_ResidentialProperties: number;
-  BuildingPropertyData_AllowedSold: string;
-  BuildingPropertyData_AllowedInput: string;
-  BuildingPropertyData_AllowedManufactured: string;
-  BuildingPropertyData_AllowedStored: string;
   BuildingPropertyData_SpaceMultiplier: number;
   BuildingTerraformData: boolean;
   BuildingTerraformData_DontRaise: boolean;
@@ -69,6 +65,8 @@ export interface BldgComponentInfo {
   HospitalData_HealthRange: Number2;
   HospitalData_TreatDiseases: boolean;
   HospitalData_TreatInjuries: boolean;
+  MailBoxData: boolean;
+  MailBoxData_MailCapacity: number;
   MaintenanceDepotData: boolean;
   MaintenanceDepotData_MaintenanceType: number;
   MaintenanceDepotData_VehicleCapacity: number;
@@ -111,7 +109,6 @@ export interface BldgComponentInfo {
   SpawnableBuildingData: boolean;
   SpawnableBuildingData_Level: number;
   StorageCompanyData: boolean;
-  StorageCompanyData_StoredResources: string;
   StorageCompanyData_TransportInterval: Number2;
   TelecomFacilityData: boolean;
   TelecomFacilityData_Range: number;
@@ -177,6 +174,7 @@ export const getValueType = (v: UpdateValueType) => {
     case UpdateValueType.HospitalData_MedicalHelicopterCapacity:
     case UpdateValueType.HospitalData_PatientCapacity:
     case UpdateValueType.HospitalData_TreatmentBonus:
+    case UpdateValueType.MailBoxData_MailCapacity:
     case UpdateValueType.MaintenanceDepotData_MaintenanceType:
     case UpdateValueType.MaintenanceDepotData_VehicleCapacity:
     case UpdateValueType.ParkingFacilityData_RoadTypes:
@@ -211,12 +209,6 @@ export const getValueType = (v: UpdateValueType) => {
     case UpdateValueType.WorkplaceData_MinimumWorkersLimit:
     case UpdateValueType.WorkplaceData_WorkConditions:
       return ValueFormat.Int;
-    case UpdateValueType.BuildingPropertyData_AllowedSold:
-    case UpdateValueType.BuildingPropertyData_AllowedInput:
-    case UpdateValueType.BuildingPropertyData_AllowedManufactured:
-    case UpdateValueType.BuildingPropertyData_AllowedStored:
-    case UpdateValueType.StorageCompanyData_StoredResources:
-      return ValueFormat.Ulong;
     case UpdateValueType.BuildingPropertyData_SpaceMultiplier:
     case UpdateValueType.CargoTransportStationData_WorkMultiplier:
     case UpdateValueType.ConsumptionData_ElectricityConsumption:

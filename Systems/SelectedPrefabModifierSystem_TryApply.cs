@@ -2,14 +2,11 @@ using AdvancedBuildingControl.Enums;
 using AdvancedBuildingControl.Helpers;
 using Colossal.Entities;
 using Game;
-using Game.Economy;
-using Game.Net;
 using Game.Prefabs;
 using Game.Simulation;
 using Game.Vehicles;
 using StarQ.Shared.Extensions;
 using Unity.Entities;
-using Unity.Mathematics;
 
 namespace AdvancedBuildingControl.Systems
 {
@@ -17,6 +14,7 @@ namespace AdvancedBuildingControl.Systems
     {
         public bool TryApply(
             Entity selectedPrefab,
+            PrefabBase prefabBase,
             UpdateValueType valueType,
             long modifiedValue,
             out long originalValue
@@ -24,6 +22,8 @@ namespace AdvancedBuildingControl.Systems
         {
             originalValue = -1L;
             LogHelper.SendLog($"TryApply: {valueType}, {modifiedValue}", LogLevel.DEVD);
+            if (prefabBase == null)
+                return false;
             ComponentName componentName = UVTHelper.GetComponentName(valueType);
             AttractionData attractionData = default;
             BatteryData batteryData = default;
@@ -41,6 +41,7 @@ namespace AdvancedBuildingControl.Systems
             GarbagePoweredData garbagePoweredData = default;
             GroundWaterPoweredData groundWaterPoweredData = default;
             HospitalData hospitalData = default;
+            MailBoxData mailBoxData = default;
             MaintenanceDepotData maintenanceDepotData = default;
             ParkData parkData = default;
             ParkingFacilityData parkingFacilityData = default;
@@ -60,6 +61,38 @@ namespace AdvancedBuildingControl.Systems
             WaterPumpingStationData waterPumpingStationData = default;
             WindPoweredData windPoweredData = default;
             WorkplaceData workplaceData = default;
+            Attraction p_attraction = default;
+            Battery p_battery = default;
+            BuildingProperties p_buildingProperties = default;
+            BuildingTerraformOverride p_buildingTerraformOverride = default;
+            CargoTransportStation p_cargoTransportStation = default;
+            ServiceCoverage p_serviceCoverage = default;
+            DeathcareFacility p_deathcareFacility = default;
+            DestructibleObject p_destructibleObject = default;
+            EmergencyGenerator p_emergencyGenerator = default;
+            EmergencyShelter p_emergencyShelter = default;
+            FireStation p_fireStation = default;
+            GarbageFacility p_garbageFacility = default;
+            GarbagePowered p_garbagePowered = default;
+            GroundWaterPowered p_groundWaterPowered = default;
+            Hospital p_hospital = default;
+            PostFacility p_postFacility = default;
+            MaintenanceDepot p_maintenanceDepot = default;
+            Park p_park = default;
+            ParkingFacility p_parkingFacility = default;
+            PoliceStation p_policeStation = default;
+            PowerPlant p_powerPlant = default;
+            Prison p_prison = default;
+            School p_school = default;
+            SewageOutlet p_sewageOutlet = default;
+            SolarPowered p_solarPowered = default;
+            TelecomFacility p_telecomFacility = default;
+            TransportDepot p_transportDepot = default;
+            TransportStation p_transportStation = default;
+            WaterPowered p_waterPowered = default;
+            WaterPumpingStation p_waterPumpingStation = default;
+            WindPowered p_windPowered = default;
+            Workplace p_workplace = default;
             //end
 
             switch (componentName)
@@ -71,18 +104,22 @@ namespace AdvancedBuildingControl.Systems
                 case ComponentName.AttractionData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out attractionData))
                         return false;
+                    prefabBase.TryGet(out p_attraction);
                     break;
                 case ComponentName.BatteryData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out batteryData))
                         return false;
+                    prefabBase.TryGet(out p_battery);
                     break;
                 case ComponentName.BuildingPropertyData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out buildingPropertyData))
                         return false;
+                    prefabBase.TryGet(out p_buildingProperties);
                     break;
                 case ComponentName.BuildingTerraformData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out buildingTerraformData))
                         return false;
+                    prefabBase.TryGet(out p_buildingTerraformOverride);
                     break;
                 case ComponentName.CargoTransportStationData:
                     if (
@@ -92,6 +129,7 @@ namespace AdvancedBuildingControl.Systems
                         )
                     )
                         return false;
+                    prefabBase.TryGet(out p_cargoTransportStation);
                     break;
                 case ComponentName.ConsumptionData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out consumptionData))
@@ -100,82 +138,107 @@ namespace AdvancedBuildingControl.Systems
                 case ComponentName.CoverageData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out coverageData))
                         return false;
+                    prefabBase.TryGet(out p_serviceCoverage);
                     break;
                 case ComponentName.DeathcareFacilityData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out deathcareFacilityData))
                         return false;
+                    prefabBase.TryGet(out p_deathcareFacility);
                     break;
                 case ComponentName.DestructibleObjectData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out destructibleObjectData))
                         return false;
+                    prefabBase.TryGet(out p_destructibleObject);
                     break;
                 case ComponentName.EmergencyGeneratorData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out emergencyGeneratorData))
                         return false;
+                    prefabBase.TryGet(out p_emergencyGenerator);
                     break;
                 case ComponentName.EmergencyShelterData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out emergencyShelterData))
                         return false;
+                    prefabBase.TryGet(out p_emergencyShelter);
                     break;
                 case ComponentName.FireStationData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out fireStationData))
                         return false;
+                    prefabBase.TryGet(out p_fireStation);
                     break;
                 case ComponentName.GarbageFacilityData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out garbageFacilityData))
                         return false;
+                    prefabBase.TryGet(out p_garbageFacility);
                     break;
                 case ComponentName.GarbagePoweredData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out garbagePoweredData))
                         return false;
+                    prefabBase.TryGet(out p_garbagePowered);
                     break;
                 case ComponentName.GroundWaterPoweredData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out groundWaterPoweredData))
                         return false;
+                    prefabBase.TryGet(out p_groundWaterPowered);
                     break;
                 case ComponentName.HospitalData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out hospitalData))
                         return false;
+                    prefabBase.TryGet(out p_hospital);
+                    break;
+                case ComponentName.MailBoxData:
+                    if (!EntityManager.TryGetComponent(selectedPrefab, out mailBoxData))
+                        return false;
+                    prefabBase.TryGet(out p_postFacility);
                     break;
                 case ComponentName.MaintenanceDepotData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out maintenanceDepotData))
                         return false;
+                    prefabBase.TryGet(out p_maintenanceDepot);
                     break;
                 case ComponentName.ParkData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out parkData))
                         return false;
+                    prefabBase.TryGet(out p_park);
                     break;
                 case ComponentName.ParkingFacilityData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out parkingFacilityData))
                         return false;
+                    prefabBase.TryGet(out p_parkingFacility);
                     break;
                 case ComponentName.PoliceStationData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out policeStationData))
                         return false;
+                    prefabBase.TryGet(out p_policeStation);
                     break;
                 case ComponentName.PostFacilityData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out postFacilityData))
                         return false;
+                    prefabBase.TryGet(out p_postFacility);
                     break;
                 case ComponentName.PowerPlantData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out powerPlantData))
                         return false;
+                    prefabBase.TryGet(out p_powerPlant);
                     break;
                 case ComponentName.PrisonData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out prisonData))
                         return false;
+                    prefabBase.TryGet(out p_prison);
                     break;
                 case ComponentName.SchoolData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out schoolData))
                         return false;
+                    prefabBase.TryGet(out p_school);
                     break;
                 case ComponentName.SewageOutletData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out sewageOutletData))
                         return false;
+                    prefabBase.TryGet(out p_sewageOutlet);
                     break;
                 case ComponentName.SolarPoweredData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out solarPoweredData))
                         return false;
+                    prefabBase.TryGet(out p_solarPowered);
                     break;
                 case ComponentName.SpawnableBuildingData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out spawnableBuildingData))
@@ -184,34 +247,43 @@ namespace AdvancedBuildingControl.Systems
                 case ComponentName.StorageCompanyData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out storageCompanyData))
                         return false;
+                    prefabBase.TryGet(out p_cargoTransportStation);
                     break;
                 case ComponentName.TelecomFacilityData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out telecomFacilityData))
                         return false;
+                    prefabBase.TryGet(out p_telecomFacility);
                     break;
                 case ComponentName.TransportDepotData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out transportDepotData))
                         return false;
+                    prefabBase.TryGet(out p_transportDepot);
                     break;
                 case ComponentName.TransportStationData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out transportStationData))
                         return false;
+                    prefabBase.TryGet(out p_transportStation);
+                    prefabBase.TryGet(out p_cargoTransportStation);
                     break;
                 case ComponentName.WaterPoweredData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out waterPoweredData))
                         return false;
+                    prefabBase.TryGet(out p_waterPowered);
                     break;
                 case ComponentName.WaterPumpingStationData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out waterPumpingStationData))
                         return false;
+                    prefabBase.TryGet(out p_waterPumpingStation);
                     break;
                 case ComponentName.WindPoweredData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out windPoweredData))
                         return false;
+                    prefabBase.TryGet(out p_windPowered);
                     break;
                 case ComponentName.WorkplaceData:
                     if (!EntityManager.TryGetComponent(selectedPrefab, out workplaceData))
                         return false;
+                    prefabBase.TryGet(out p_workplace);
                     break;
                 //end
                 default:
@@ -227,84 +299,48 @@ namespace AdvancedBuildingControl.Systems
                 //start
 
                 case UpdateValueType.AttractionData_Attractiveness:
-                    int orig_AttractionData_Attractiveness = attractionData.m_Attractiveness;
-                    originalValue = UVTHelper.ConvertToLong(orig_AttractionData_Attractiveness);
+                    originalValue =
+                        p_attraction != null
+                            ? UVTHelper.ConvertToLong(p_attraction.m_Attractiveness)
+                            : UVTHelper.ConvertToLong(attractionData.m_Attractiveness);
                     attractionData.m_Attractiveness = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, attractionData);
                     return true;
 
                 case UpdateValueType.BatteryData_Capacity:
-                    int orig_BatteryData_Capacity = batteryData.m_Capacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_BatteryData_Capacity);
+                    originalValue =
+                        p_battery != null
+                            ? UVTHelper.ConvertToLong(p_battery.m_Capacity)
+                            : UVTHelper.ConvertToLong(batteryData.m_Capacity);
                     batteryData.m_Capacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, batteryData);
                     return true;
 
                 case UpdateValueType.BatteryData_PowerOutput:
-                    int orig_BatteryData_PowerOutput = batteryData.m_PowerOutput;
-                    originalValue = UVTHelper.ConvertToLong(orig_BatteryData_PowerOutput);
+                    originalValue =
+                        p_battery != null
+                            ? UVTHelper.ConvertToLong(p_battery.m_PowerOutput)
+                            : UVTHelper.ConvertToLong(batteryData.m_PowerOutput);
                     batteryData.m_PowerOutput = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, batteryData);
                     return true;
 
                 case UpdateValueType.BuildingPropertyData_ResidentialProperties:
-                    int orig_BuildingPropertyData_ResidentialProperties =
-                        buildingPropertyData.m_ResidentialProperties;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_BuildingPropertyData_ResidentialProperties
-                    );
+                    originalValue =
+                        p_buildingProperties != null
+                            ? UVTHelper.ConvertToLong(p_buildingProperties.m_ResidentialProperties)
+                            : UVTHelper.ConvertToLong(buildingPropertyData.m_ResidentialProperties);
                     buildingPropertyData.m_ResidentialProperties = UVTHelper.ConvertToInt(
                         modifiedValue
                     );
                     EntityManager.SetOrAdd(selectedPrefab, buildingPropertyData);
                     return true;
 
-                case UpdateValueType.BuildingPropertyData_AllowedSold:
-                    Resource orig_BuildingPropertyData_AllowedSold =
-                        buildingPropertyData.m_AllowedSold;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (ulong)orig_BuildingPropertyData_AllowedSold
-                    );
-                    buildingPropertyData.m_AllowedSold = (Resource)modifiedValue;
-                    EntityManager.SetOrAdd(selectedPrefab, buildingPropertyData);
-                    return true;
-
-                case UpdateValueType.BuildingPropertyData_AllowedInput:
-                    Resource orig_BuildingPropertyData_AllowedInput =
-                        buildingPropertyData.m_AllowedInput;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (ulong)orig_BuildingPropertyData_AllowedInput
-                    );
-                    buildingPropertyData.m_AllowedInput = (Resource)modifiedValue;
-                    EntityManager.SetOrAdd(selectedPrefab, buildingPropertyData);
-                    return true;
-
-                case UpdateValueType.BuildingPropertyData_AllowedManufactured:
-                    Resource orig_BuildingPropertyData_AllowedManufactured =
-                        buildingPropertyData.m_AllowedManufactured;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (ulong)orig_BuildingPropertyData_AllowedManufactured
-                    );
-                    buildingPropertyData.m_AllowedManufactured = (Resource)modifiedValue;
-                    EntityManager.SetOrAdd(selectedPrefab, buildingPropertyData);
-                    return true;
-
-                case UpdateValueType.BuildingPropertyData_AllowedStored:
-                    Resource orig_BuildingPropertyData_AllowedStored =
-                        buildingPropertyData.m_AllowedStored;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (ulong)orig_BuildingPropertyData_AllowedStored
-                    );
-                    buildingPropertyData.m_AllowedStored = (Resource)modifiedValue;
-                    EntityManager.SetOrAdd(selectedPrefab, buildingPropertyData);
-                    return true;
-
                 case UpdateValueType.BuildingPropertyData_SpaceMultiplier:
-                    float orig_BuildingPropertyData_SpaceMultiplier =
-                        buildingPropertyData.m_SpaceMultiplier;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_BuildingPropertyData_SpaceMultiplier
-                    );
+                    originalValue =
+                        p_buildingProperties != null
+                            ? UVTHelper.ConvertToLong(p_buildingProperties.m_SpaceMultiplier)
+                            : UVTHelper.ConvertToLong(buildingPropertyData.m_SpaceMultiplier);
                     buildingPropertyData.m_SpaceMultiplier = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -312,25 +348,28 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.BuildingTerraformData_DontRaise:
-                    bool orig_BuildingTerraformData_DontRaise = buildingTerraformData.m_DontRaise;
-                    originalValue = UVTHelper.ConvertToLong(orig_BuildingTerraformData_DontRaise);
+                    originalValue =
+                        p_buildingTerraformOverride != null
+                            ? UVTHelper.ConvertToLong(p_buildingTerraformOverride.m_DontRaise)
+                            : UVTHelper.ConvertToLong(buildingTerraformData.m_DontRaise);
                     buildingTerraformData.m_DontRaise = UVTHelper.ConvertToBool(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, buildingTerraformData);
                     return true;
 
                 case UpdateValueType.BuildingTerraformData_DontLower:
-                    bool orig_BuildingTerraformData_DontLower = buildingTerraformData.m_DontLower;
-                    originalValue = UVTHelper.ConvertToLong(orig_BuildingTerraformData_DontLower);
+                    originalValue =
+                        p_buildingTerraformOverride != null
+                            ? UVTHelper.ConvertToLong(p_buildingTerraformOverride.m_DontLower)
+                            : UVTHelper.ConvertToLong(buildingTerraformData.m_DontLower);
                     buildingTerraformData.m_DontLower = UVTHelper.ConvertToBool(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, buildingTerraformData);
                     return true;
 
                 case UpdateValueType.CargoTransportStationData_WorkMultiplier:
-                    float orig_CargoTransportStationData_WorkMultiplier =
-                        cargoTransportStationData.m_WorkMultiplier;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_CargoTransportStationData_WorkMultiplier
-                    );
+                    originalValue =
+                        p_cargoTransportStation != null
+                            ? UVTHelper.ConvertToLong(p_cargoTransportStation.m_WorkMultiplier)
+                            : UVTHelper.ConvertToLong(cargoTransportStationData.m_WorkMultiplier);
                     cargoTransportStationData.m_WorkMultiplier = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -338,19 +377,14 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.ConsumptionData_Upkeep:
-                    int orig_ConsumptionData_Upkeep = consumptionData.m_Upkeep;
-                    originalValue = UVTHelper.ConvertToLong(orig_ConsumptionData_Upkeep);
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     consumptionData.m_Upkeep = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, consumptionData);
                     AdditionalPostApply(selectedPrefab, modifiedValue, valueType);
                     return true;
 
                 case UpdateValueType.ConsumptionData_ElectricityConsumption:
-                    float orig_ConsumptionData_ElectricityConsumption =
-                        consumptionData.m_ElectricityConsumption;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_ConsumptionData_ElectricityConsumption
-                    );
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     consumptionData.m_ElectricityConsumption = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -358,77 +392,73 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.ConsumptionData_WaterConsumption:
-                    float orig_ConsumptionData_WaterConsumption =
-                        consumptionData.m_WaterConsumption;
-                    originalValue = UVTHelper.ConvertToLong(orig_ConsumptionData_WaterConsumption);
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     consumptionData.m_WaterConsumption = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, consumptionData);
                     return true;
 
                 case UpdateValueType.ConsumptionData_GarbageAccumulation:
-                    float orig_ConsumptionData_GarbageAccumulation =
-                        consumptionData.m_GarbageAccumulation;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_ConsumptionData_GarbageAccumulation
-                    );
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     consumptionData.m_GarbageAccumulation = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, consumptionData);
                     return true;
 
                 case UpdateValueType.ConsumptionData_TelecomNeed:
-                    float orig_ConsumptionData_TelecomNeed = consumptionData.m_TelecomNeed;
-                    originalValue = UVTHelper.ConvertToLong(orig_ConsumptionData_TelecomNeed);
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     consumptionData.m_TelecomNeed = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, consumptionData);
                     return true;
 
                 case UpdateValueType.CoverageData_Range:
-                    float orig_CoverageData_Range = coverageData.m_Range;
-                    originalValue = UVTHelper.ConvertToLong(orig_CoverageData_Range);
+                    originalValue =
+                        p_serviceCoverage != null
+                            ? UVTHelper.ConvertToLong(p_serviceCoverage.m_Range)
+                            : UVTHelper.ConvertToLong(coverageData.m_Range);
                     coverageData.m_Range = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, coverageData);
                     return true;
 
                 case UpdateValueType.CoverageData_Capacity:
-                    float orig_CoverageData_Capacity = coverageData.m_Capacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_CoverageData_Capacity);
+                    originalValue =
+                        p_serviceCoverage != null
+                            ? UVTHelper.ConvertToLong(p_serviceCoverage.m_Capacity)
+                            : UVTHelper.ConvertToLong(coverageData.m_Capacity);
                     coverageData.m_Capacity = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, coverageData);
                     return true;
 
                 case UpdateValueType.CoverageData_Magnitude:
-                    float orig_CoverageData_Magnitude = coverageData.m_Magnitude;
-                    originalValue = UVTHelper.ConvertToLong(orig_CoverageData_Magnitude);
+                    originalValue =
+                        p_serviceCoverage != null
+                            ? UVTHelper.ConvertToLong(p_serviceCoverage.m_Magnitude)
+                            : UVTHelper.ConvertToLong(coverageData.m_Magnitude);
                     coverageData.m_Magnitude = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, coverageData);
                     return true;
 
                 case UpdateValueType.DeathcareFacilityData_HearseCapacity:
-                    int orig_DeathcareFacilityData_HearseCapacity =
-                        deathcareFacilityData.m_HearseCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_DeathcareFacilityData_HearseCapacity
-                    );
+                    originalValue =
+                        p_deathcareFacility != null
+                            ? UVTHelper.ConvertToLong(p_deathcareFacility.m_HearseCapacity)
+                            : UVTHelper.ConvertToLong(deathcareFacilityData.m_HearseCapacity);
                     deathcareFacilityData.m_HearseCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, deathcareFacilityData);
                     return true;
 
                 case UpdateValueType.DeathcareFacilityData_StorageCapacity:
-                    int orig_DeathcareFacilityData_StorageCapacity =
-                        deathcareFacilityData.m_StorageCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_DeathcareFacilityData_StorageCapacity
-                    );
+                    originalValue =
+                        p_deathcareFacility != null
+                            ? UVTHelper.ConvertToLong(p_deathcareFacility.m_StorageCapacity)
+                            : UVTHelper.ConvertToLong(deathcareFacilityData.m_StorageCapacity);
                     deathcareFacilityData.m_StorageCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, deathcareFacilityData);
                     return true;
 
                 case UpdateValueType.DeathcareFacilityData_ProcessingRate:
-                    float orig_DeathcareFacilityData_ProcessingRate =
-                        deathcareFacilityData.m_ProcessingRate;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_DeathcareFacilityData_ProcessingRate
-                    );
+                    originalValue =
+                        p_deathcareFacility != null
+                            ? UVTHelper.ConvertToLong(p_deathcareFacility.m_ProcessingRate)
+                            : UVTHelper.ConvertToLong(deathcareFacilityData.m_ProcessingRate);
                     deathcareFacilityData.m_ProcessingRate = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -436,11 +466,10 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.DeathcareFacilityData_LongTermStorage:
-                    bool orig_DeathcareFacilityData_LongTermStorage =
-                        deathcareFacilityData.m_LongTermStorage;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_DeathcareFacilityData_LongTermStorage
-                    );
+                    originalValue =
+                        p_deathcareFacility != null
+                            ? UVTHelper.ConvertToLong(p_deathcareFacility.m_LongTermStorage)
+                            : UVTHelper.ConvertToLong(deathcareFacilityData.m_LongTermStorage);
                     deathcareFacilityData.m_LongTermStorage = UVTHelper.ConvertToBool(
                         modifiedValue
                     );
@@ -448,19 +477,19 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.DestructibleObjectData_FireHazard:
-                    float orig_DestructibleObjectData_FireHazard =
-                        destructibleObjectData.m_FireHazard;
-                    originalValue = UVTHelper.ConvertToLong(orig_DestructibleObjectData_FireHazard);
+                    originalValue =
+                        p_destructibleObject != null
+                            ? UVTHelper.ConvertToLong(p_destructibleObject.m_FireHazard)
+                            : UVTHelper.ConvertToLong(destructibleObjectData.m_FireHazard);
                     destructibleObjectData.m_FireHazard = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, destructibleObjectData);
                     return true;
 
                 case UpdateValueType.DestructibleObjectData_StructuralIntegrity:
-                    float orig_DestructibleObjectData_StructuralIntegrity =
-                        destructibleObjectData.m_StructuralIntegrity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_DestructibleObjectData_StructuralIntegrity
-                    );
+                    originalValue =
+                        p_destructibleObject != null
+                            ? UVTHelper.ConvertToLong(p_destructibleObject.m_StructuralIntegrity)
+                            : UVTHelper.ConvertToLong(destructibleObjectData.m_StructuralIntegrity);
                     destructibleObjectData.m_StructuralIntegrity = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -468,11 +497,12 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.EmergencyGeneratorData_ElectricityProduction:
-                    int orig_EmergencyGeneratorData_ElectricityProduction =
-                        emergencyGeneratorData.m_ElectricityProduction;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_EmergencyGeneratorData_ElectricityProduction
-                    );
+                    originalValue =
+                        p_emergencyGenerator != null
+                            ? UVTHelper.ConvertToLong(p_emergencyGenerator.m_ElectricityProduction)
+                            : UVTHelper.ConvertToLong(
+                                emergencyGeneratorData.m_ElectricityProduction
+                            );
                     emergencyGeneratorData.m_ElectricityProduction = UVTHelper.ConvertToInt(
                         modifiedValue
                     );
@@ -480,41 +510,37 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.EmergencyShelterData_ShelterCapacity:
-                    int orig_EmergencyShelterData_ShelterCapacity =
-                        emergencyShelterData.m_ShelterCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_EmergencyShelterData_ShelterCapacity
-                    );
+                    originalValue =
+                        p_emergencyShelter != null
+                            ? UVTHelper.ConvertToLong(p_emergencyShelter.m_ShelterCapacity)
+                            : UVTHelper.ConvertToLong(emergencyShelterData.m_ShelterCapacity);
                     emergencyShelterData.m_ShelterCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, emergencyShelterData);
                     return true;
 
                 case UpdateValueType.EmergencyShelterData_VehicleCapacity:
-                    int orig_EmergencyShelterData_VehicleCapacity =
-                        emergencyShelterData.m_VehicleCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_EmergencyShelterData_VehicleCapacity
-                    );
+                    originalValue =
+                        p_emergencyShelter != null
+                            ? UVTHelper.ConvertToLong(p_emergencyShelter.m_VehicleCapacity)
+                            : UVTHelper.ConvertToLong(emergencyShelterData.m_VehicleCapacity);
                     emergencyShelterData.m_VehicleCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, emergencyShelterData);
                     return true;
 
                 case UpdateValueType.FireStationData_FireEngineCapacity:
-                    int orig_FireStationData_FireEngineCapacity =
-                        fireStationData.m_FireEngineCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_FireStationData_FireEngineCapacity
-                    );
+                    originalValue =
+                        p_fireStation != null
+                            ? UVTHelper.ConvertToLong(p_fireStation.m_FireEngineCapacity)
+                            : UVTHelper.ConvertToLong(fireStationData.m_FireEngineCapacity);
                     fireStationData.m_FireEngineCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, fireStationData);
                     return true;
 
                 case UpdateValueType.FireStationData_FireHelicopterCapacity:
-                    int orig_FireStationData_FireHelicopterCapacity =
-                        fireStationData.m_FireHelicopterCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_FireStationData_FireHelicopterCapacity
-                    );
+                    originalValue =
+                        p_fireStation != null
+                            ? UVTHelper.ConvertToLong(p_fireStation.m_FireHelicopterCapacity)
+                            : UVTHelper.ConvertToLong(fireStationData.m_FireHelicopterCapacity);
                     fireStationData.m_FireHelicopterCapacity = UVTHelper.ConvertToInt(
                         modifiedValue
                     );
@@ -522,11 +548,10 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.FireStationData_DisasterResponseCapacity:
-                    int orig_FireStationData_DisasterResponseCapacity =
-                        fireStationData.m_DisasterResponseCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_FireStationData_DisasterResponseCapacity
-                    );
+                    originalValue =
+                        p_fireStation != null
+                            ? UVTHelper.ConvertToLong(p_fireStation.m_DisasterResponseCapacity)
+                            : UVTHelper.ConvertToLong(fireStationData.m_DisasterResponseCapacity);
                     fireStationData.m_DisasterResponseCapacity = UVTHelper.ConvertToInt(
                         modifiedValue
                     );
@@ -534,59 +559,55 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.FireStationData_VehicleEfficiency:
-                    float orig_FireStationData_VehicleEfficiency =
-                        fireStationData.m_VehicleEfficiency;
-                    originalValue = UVTHelper.ConvertToLong(orig_FireStationData_VehicleEfficiency);
+                    originalValue =
+                        p_fireStation != null
+                            ? UVTHelper.ConvertToLong(p_fireStation.m_VehicleEfficiency)
+                            : UVTHelper.ConvertToLong(fireStationData.m_VehicleEfficiency);
                     fireStationData.m_VehicleEfficiency = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, fireStationData);
                     return true;
 
                 case UpdateValueType.GarbageFacilityData_GarbageCapacity:
-                    int orig_GarbageFacilityData_GarbageCapacity =
-                        garbageFacilityData.m_GarbageCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_GarbageFacilityData_GarbageCapacity
-                    );
+                    originalValue =
+                        p_garbageFacility != null
+                            ? UVTHelper.ConvertToLong(p_garbageFacility.m_GarbageCapacity)
+                            : UVTHelper.ConvertToLong(garbageFacilityData.m_GarbageCapacity);
                     garbageFacilityData.m_GarbageCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, garbageFacilityData);
                     return true;
 
                 case UpdateValueType.GarbageFacilityData_VehicleCapacity:
-                    int orig_GarbageFacilityData_VehicleCapacity =
-                        garbageFacilityData.m_VehicleCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_GarbageFacilityData_VehicleCapacity
-                    );
+                    originalValue =
+                        p_garbageFacility != null
+                            ? UVTHelper.ConvertToLong(p_garbageFacility.m_VehicleCapacity)
+                            : UVTHelper.ConvertToLong(garbageFacilityData.m_VehicleCapacity);
                     garbageFacilityData.m_VehicleCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, garbageFacilityData);
                     return true;
 
                 case UpdateValueType.GarbageFacilityData_TransportCapacity:
-                    int orig_GarbageFacilityData_TransportCapacity =
-                        garbageFacilityData.m_TransportCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_GarbageFacilityData_TransportCapacity
-                    );
+                    originalValue =
+                        p_garbageFacility != null
+                            ? UVTHelper.ConvertToLong(p_garbageFacility.m_TransportCapacity)
+                            : UVTHelper.ConvertToLong(garbageFacilityData.m_TransportCapacity);
                     garbageFacilityData.m_TransportCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, garbageFacilityData);
                     return true;
 
                 case UpdateValueType.GarbageFacilityData_ProcessingSpeed:
-                    int orig_GarbageFacilityData_ProcessingSpeed =
-                        garbageFacilityData.m_ProcessingSpeed;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_GarbageFacilityData_ProcessingSpeed
-                    );
+                    originalValue =
+                        p_garbageFacility != null
+                            ? UVTHelper.ConvertToLong(p_garbageFacility.m_ProcessingSpeed)
+                            : UVTHelper.ConvertToLong(garbageFacilityData.m_ProcessingSpeed);
                     garbageFacilityData.m_ProcessingSpeed = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, garbageFacilityData);
                     return true;
 
                 case UpdateValueType.GarbageFacilityData_IndustrialWasteOnly:
-                    bool orig_GarbageFacilityData_IndustrialWasteOnly =
-                        garbageFacilityData.m_IndustrialWasteOnly;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_GarbageFacilityData_IndustrialWasteOnly
-                    );
+                    originalValue =
+                        p_garbageFacility != null
+                            ? UVTHelper.ConvertToLong(p_garbageFacility.m_IndustrialWasteOnly)
+                            : UVTHelper.ConvertToLong(garbageFacilityData.m_IndustrialWasteOnly);
                     garbageFacilityData.m_IndustrialWasteOnly = UVTHelper.ConvertToBool(
                         modifiedValue
                     );
@@ -594,28 +615,28 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.GarbageFacilityData_LongTermStorage:
-                    bool orig_GarbageFacilityData_LongTermStorage =
-                        garbageFacilityData.m_LongTermStorage;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_GarbageFacilityData_LongTermStorage
-                    );
+                    originalValue =
+                        p_garbageFacility != null
+                            ? UVTHelper.ConvertToLong(p_garbageFacility.m_LongTermStorage)
+                            : UVTHelper.ConvertToLong(garbageFacilityData.m_LongTermStorage);
                     garbageFacilityData.m_LongTermStorage = UVTHelper.ConvertToBool(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, garbageFacilityData);
                     return true;
 
                 case UpdateValueType.GarbagePoweredData_Capacity:
-                    int orig_GarbagePoweredData_Capacity = garbagePoweredData.m_Capacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_GarbagePoweredData_Capacity);
+                    originalValue =
+                        p_garbagePowered != null
+                            ? UVTHelper.ConvertToLong(p_garbagePowered.m_Capacity)
+                            : UVTHelper.ConvertToLong(garbagePoweredData.m_Capacity);
                     garbagePoweredData.m_Capacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, garbagePoweredData);
                     return true;
 
                 case UpdateValueType.GarbagePoweredData_ProductionPerUnit:
-                    float orig_GarbagePoweredData_ProductionPerUnit =
-                        garbagePoweredData.m_ProductionPerUnit;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_GarbagePoweredData_ProductionPerUnit
-                    );
+                    originalValue =
+                        p_garbagePowered != null
+                            ? UVTHelper.ConvertToLong(p_garbagePowered.m_ProductionPerUnit)
+                            : UVTHelper.ConvertToLong(garbagePoweredData.m_ProductionPerUnit);
                     garbagePoweredData.m_ProductionPerUnit = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -623,19 +644,19 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.GroundWaterPoweredData_Production:
-                    int orig_GroundWaterPoweredData_Production =
-                        groundWaterPoweredData.m_Production;
-                    originalValue = UVTHelper.ConvertToLong(orig_GroundWaterPoweredData_Production);
+                    originalValue =
+                        p_groundWaterPowered != null
+                            ? UVTHelper.ConvertToLong(p_groundWaterPowered.m_Production)
+                            : UVTHelper.ConvertToLong(groundWaterPoweredData.m_Production);
                     groundWaterPoweredData.m_Production = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, groundWaterPoweredData);
                     return true;
 
                 case UpdateValueType.GroundWaterPoweredData_MaximumGroundWater:
-                    int orig_GroundWaterPoweredData_MaximumGroundWater =
-                        groundWaterPoweredData.m_MaximumGroundWater;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_GroundWaterPoweredData_MaximumGroundWater
-                    );
+                    originalValue =
+                        p_groundWaterPowered != null
+                            ? UVTHelper.ConvertToLong(p_groundWaterPowered.m_MaximumGroundWater)
+                            : UVTHelper.ConvertToLong(groundWaterPoweredData.m_MaximumGroundWater);
                     groundWaterPoweredData.m_MaximumGroundWater = UVTHelper.ConvertToInt(
                         modifiedValue
                     );
@@ -643,18 +664,19 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.HospitalData_AmbulanceCapacity:
-                    int orig_HospitalData_AmbulanceCapacity = hospitalData.m_AmbulanceCapacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_HospitalData_AmbulanceCapacity);
+                    originalValue =
+                        p_hospital != null
+                            ? UVTHelper.ConvertToLong(p_hospital.m_AmbulanceCapacity)
+                            : UVTHelper.ConvertToLong(hospitalData.m_AmbulanceCapacity);
                     hospitalData.m_AmbulanceCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, hospitalData);
                     return true;
 
                 case UpdateValueType.HospitalData_MedicalHelicopterCapacity:
-                    int orig_HospitalData_MedicalHelicopterCapacity =
-                        hospitalData.m_MedicalHelicopterCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_HospitalData_MedicalHelicopterCapacity
-                    );
+                    originalValue =
+                        p_hospital != null
+                            ? UVTHelper.ConvertToLong(p_hospital.m_MedicalHelicopterCapacity)
+                            : UVTHelper.ConvertToLong(hospitalData.m_MedicalHelicopterCapacity);
                     hospitalData.m_MedicalHelicopterCapacity = UVTHelper.ConvertToInt(
                         modifiedValue
                     );
@@ -662,66 +684,82 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.HospitalData_PatientCapacity:
-                    int orig_HospitalData_PatientCapacity = hospitalData.m_PatientCapacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_HospitalData_PatientCapacity);
+                    originalValue =
+                        p_hospital != null
+                            ? UVTHelper.ConvertToLong(p_hospital.m_PatientCapacity)
+                            : UVTHelper.ConvertToLong(hospitalData.m_PatientCapacity);
                     hospitalData.m_PatientCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, hospitalData);
                     return true;
 
                 case UpdateValueType.HospitalData_TreatmentBonus:
-                    int orig_HospitalData_TreatmentBonus = hospitalData.m_TreatmentBonus;
-                    originalValue = UVTHelper.ConvertToLong(orig_HospitalData_TreatmentBonus);
+                    originalValue =
+                        p_hospital != null
+                            ? UVTHelper.ConvertToLong(p_hospital.m_TreatmentBonus)
+                            : UVTHelper.ConvertToLong(hospitalData.m_TreatmentBonus);
                     hospitalData.m_TreatmentBonus = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, hospitalData);
                     return true;
 
                 case UpdateValueType.HospitalData_HealthRange:
-                    int2 orig_HospitalData_HealthRange = hospitalData.m_HealthRange;
-                    originalValue = UVTHelper.ConvertToLong(orig_HospitalData_HealthRange);
+                    originalValue =
+                        p_hospital != null
+                            ? UVTHelper.ConvertToLong(p_hospital.m_HealthRange)
+                            : UVTHelper.ConvertToLong(hospitalData.m_HealthRange);
                     hospitalData.m_HealthRange = UVTHelper.ConvertToInt2(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, hospitalData);
                     return true;
 
                 case UpdateValueType.HospitalData_TreatDiseases:
-                    bool orig_HospitalData_TreatDiseases = hospitalData.m_TreatDiseases;
-                    originalValue = UVTHelper.ConvertToLong(orig_HospitalData_TreatDiseases);
+                    originalValue =
+                        p_hospital != null
+                            ? UVTHelper.ConvertToLong(p_hospital.m_TreatDiseases)
+                            : UVTHelper.ConvertToLong(hospitalData.m_TreatDiseases);
                     hospitalData.m_TreatDiseases = UVTHelper.ConvertToBool(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, hospitalData);
                     return true;
 
                 case UpdateValueType.HospitalData_TreatInjuries:
-                    bool orig_HospitalData_TreatInjuries = hospitalData.m_TreatInjuries;
-                    originalValue = UVTHelper.ConvertToLong(orig_HospitalData_TreatInjuries);
+                    originalValue =
+                        p_hospital != null
+                            ? UVTHelper.ConvertToLong(p_hospital.m_TreatInjuries)
+                            : UVTHelper.ConvertToLong(hospitalData.m_TreatInjuries);
                     hospitalData.m_TreatInjuries = UVTHelper.ConvertToBool(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, hospitalData);
                     return true;
 
+                case UpdateValueType.MailBoxData_MailCapacity:
+                    originalValue =
+                        p_postFacility != null
+                            ? UVTHelper.ConvertToLong(p_postFacility.m_MailBoxCapacity)
+                            : UVTHelper.ConvertToLong(mailBoxData.m_MailCapacity);
+                    mailBoxData.m_MailCapacity = UVTHelper.ConvertToInt(modifiedValue);
+                    EntityManager.SetOrAdd(selectedPrefab, mailBoxData);
+                    return true;
+
                 case UpdateValueType.MaintenanceDepotData_MaintenanceType:
-                    MaintenanceType orig_MaintenanceDepotData_MaintenanceType =
-                        maintenanceDepotData.m_MaintenanceType;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_MaintenanceDepotData_MaintenanceType
-                    );
+                    originalValue =
+                        p_maintenanceDepot != null
+                            ? UVTHelper.ConvertToLong((int)p_maintenanceDepot.m_MaintenanceType)
+                            : UVTHelper.ConvertToLong((int)maintenanceDepotData.m_MaintenanceType);
                     maintenanceDepotData.m_MaintenanceType = (MaintenanceType)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, maintenanceDepotData);
                     return true;
 
                 case UpdateValueType.MaintenanceDepotData_VehicleCapacity:
-                    int orig_MaintenanceDepotData_VehicleCapacity =
-                        maintenanceDepotData.m_VehicleCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_MaintenanceDepotData_VehicleCapacity
-                    );
+                    originalValue =
+                        p_maintenanceDepot != null
+                            ? UVTHelper.ConvertToLong(p_maintenanceDepot.m_VehicleCapacity)
+                            : UVTHelper.ConvertToLong(maintenanceDepotData.m_VehicleCapacity);
                     maintenanceDepotData.m_VehicleCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, maintenanceDepotData);
                     return true;
 
                 case UpdateValueType.MaintenanceDepotData_VehicleEfficiency:
-                    float orig_MaintenanceDepotData_VehicleEfficiency =
-                        maintenanceDepotData.m_VehicleEfficiency;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_MaintenanceDepotData_VehicleEfficiency
-                    );
+                    originalValue =
+                        p_maintenanceDepot != null
+                            ? UVTHelper.ConvertToLong(p_maintenanceDepot.m_VehicleEfficiency)
+                            : UVTHelper.ConvertToLong(maintenanceDepotData.m_VehicleEfficiency);
                     maintenanceDepotData.m_VehicleEfficiency = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -729,43 +767,47 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.ParkData_MaintenancePool:
-                    short orig_ParkData_MaintenancePool = parkData.m_MaintenancePool;
-                    originalValue = UVTHelper.ConvertToLong(orig_ParkData_MaintenancePool);
+                    originalValue =
+                        p_park != null
+                            ? UVTHelper.ConvertToLong(p_park.m_MaintenancePool)
+                            : UVTHelper.ConvertToLong(parkData.m_MaintenancePool);
                     parkData.m_MaintenancePool = UVTHelper.ConvertToShort(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, parkData);
                     return true;
 
                 case UpdateValueType.ParkData_AllowHomeless:
-                    bool orig_ParkData_AllowHomeless = parkData.m_AllowHomeless;
-                    originalValue = UVTHelper.ConvertToLong(orig_ParkData_AllowHomeless);
+                    originalValue =
+                        p_park != null
+                            ? UVTHelper.ConvertToLong(p_park.m_AllowHomeless)
+                            : UVTHelper.ConvertToLong(parkData.m_AllowHomeless);
                     parkData.m_AllowHomeless = UVTHelper.ConvertToBool(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, parkData);
                     AdditionalPostApply(selectedPrefab, modifiedValue, valueType);
                     return true;
 
                 case UpdateValueType.ParkingFacilityData_RoadTypes:
-                    RoadTypes orig_ParkingFacilityData_RoadTypes = parkingFacilityData.m_RoadTypes;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_ParkingFacilityData_RoadTypes
-                    );
-                    parkingFacilityData.m_RoadTypes = (RoadTypes)modifiedValue;
+                    originalValue =
+                        p_parkingFacility != null
+                            ? UVTHelper.ConvertToLong((int)p_parkingFacility.m_RoadTypes)
+                            : UVTHelper.ConvertToLong((int)parkingFacilityData.m_RoadTypes);
+                    parkingFacilityData.m_RoadTypes = (Game.Net.RoadTypes)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, parkingFacilityData);
                     return true;
 
                 case UpdateValueType.ParkingFacilityData_ComfortFactor:
-                    float orig_ParkingFacilityData_ComfortFactor =
-                        parkingFacilityData.m_ComfortFactor;
-                    originalValue = UVTHelper.ConvertToLong(orig_ParkingFacilityData_ComfortFactor);
+                    originalValue =
+                        p_parkingFacility != null
+                            ? UVTHelper.ConvertToLong(p_parkingFacility.m_ComfortFactor)
+                            : UVTHelper.ConvertToLong(parkingFacilityData.m_ComfortFactor);
                     parkingFacilityData.m_ComfortFactor = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, parkingFacilityData);
                     return true;
 
                 case UpdateValueType.ParkingFacilityData_GarageMarkerCapacity:
-                    int orig_ParkingFacilityData_GarageMarkerCapacity =
-                        parkingFacilityData.m_GarageMarkerCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_ParkingFacilityData_GarageMarkerCapacity
-                    );
+                    originalValue =
+                        p_parkingFacility != null
+                            ? UVTHelper.ConvertToLong(p_parkingFacility.m_GarageMarkerCapacity)
+                            : UVTHelper.ConvertToLong(parkingFacilityData.m_GarageMarkerCapacity);
                     parkingFacilityData.m_GarageMarkerCapacity = UVTHelper.ConvertToInt(
                         modifiedValue
                     );
@@ -773,21 +815,19 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.PoliceStationData_PatrolCarCapacity:
-                    int orig_PoliceStationData_PatrolCarCapacity =
-                        policeStationData.m_PatrolCarCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_PoliceStationData_PatrolCarCapacity
-                    );
+                    originalValue =
+                        p_policeStation != null
+                            ? UVTHelper.ConvertToLong(p_policeStation.m_PatrolCarCapacity)
+                            : UVTHelper.ConvertToLong(policeStationData.m_PatrolCarCapacity);
                     policeStationData.m_PatrolCarCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, policeStationData);
                     return true;
 
                 case UpdateValueType.PoliceStationData_PoliceHelicopterCapacity:
-                    int orig_PoliceStationData_PoliceHelicopterCapacity =
-                        policeStationData.m_PoliceHelicopterCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_PoliceStationData_PoliceHelicopterCapacity
-                    );
+                    originalValue =
+                        p_policeStation != null
+                            ? UVTHelper.ConvertToLong(p_policeStation.m_PoliceHelicopterCapacity)
+                            : UVTHelper.ConvertToLong(policeStationData.m_PoliceHelicopterCapacity);
                     policeStationData.m_PoliceHelicopterCapacity = UVTHelper.ConvertToInt(
                         modifiedValue
                     );
@@ -795,252 +835,265 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.PoliceStationData_JailCapacity:
-                    int orig_PoliceStationData_JailCapacity = policeStationData.m_JailCapacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_PoliceStationData_JailCapacity);
+                    originalValue =
+                        p_policeStation != null
+                            ? UVTHelper.ConvertToLong(p_policeStation.m_JailCapacity)
+                            : UVTHelper.ConvertToLong(policeStationData.m_JailCapacity);
                     policeStationData.m_JailCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, policeStationData);
                     return true;
 
                 case UpdateValueType.PoliceStationData_PurposeMask:
-                    PolicePurpose orig_PoliceStationData_PurposeMask =
-                        policeStationData.m_PurposeMask;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_PoliceStationData_PurposeMask
-                    );
+                    originalValue =
+                        p_policeStation != null
+                            ? UVTHelper.ConvertToLong((int)p_policeStation.m_Purposes)
+                            : UVTHelper.ConvertToLong((int)policeStationData.m_PurposeMask);
                     policeStationData.m_PurposeMask = (PolicePurpose)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, policeStationData);
                     return true;
 
                 case UpdateValueType.PostFacilityData_PostVanCapacity:
-                    int orig_PostFacilityData_PostVanCapacity = postFacilityData.m_PostVanCapacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_PostFacilityData_PostVanCapacity);
+                    originalValue =
+                        p_postFacility != null
+                            ? UVTHelper.ConvertToLong(p_postFacility.m_PostVanCapacity)
+                            : UVTHelper.ConvertToLong(postFacilityData.m_PostVanCapacity);
                     postFacilityData.m_PostVanCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, postFacilityData);
                     return true;
 
                 case UpdateValueType.PostFacilityData_PostTruckCapacity:
-                    int orig_PostFacilityData_PostTruckCapacity =
-                        postFacilityData.m_PostTruckCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_PostFacilityData_PostTruckCapacity
-                    );
+                    originalValue =
+                        p_postFacility != null
+                            ? UVTHelper.ConvertToLong(p_postFacility.m_PostTruckCapacity)
+                            : UVTHelper.ConvertToLong(postFacilityData.m_PostTruckCapacity);
                     postFacilityData.m_PostTruckCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, postFacilityData);
                     return true;
 
                 case UpdateValueType.PostFacilityData_MailCapacity:
-                    int orig_PostFacilityData_MailCapacity = postFacilityData.m_MailCapacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_PostFacilityData_MailCapacity);
+                    originalValue =
+                        p_postFacility != null
+                            ? UVTHelper.ConvertToLong(p_postFacility.m_MailStorageCapacity)
+                            : UVTHelper.ConvertToLong(postFacilityData.m_MailCapacity);
                     postFacilityData.m_MailCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, postFacilityData);
                     return true;
 
                 case UpdateValueType.PostFacilityData_SortingRate:
-                    int orig_PostFacilityData_SortingRate = postFacilityData.m_SortingRate;
-                    originalValue = UVTHelper.ConvertToLong(orig_PostFacilityData_SortingRate);
+                    originalValue =
+                        p_postFacility != null
+                            ? UVTHelper.ConvertToLong(p_postFacility.m_SortingRate)
+                            : UVTHelper.ConvertToLong(postFacilityData.m_SortingRate);
                     postFacilityData.m_SortingRate = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, postFacilityData);
                     return true;
 
                 case UpdateValueType.PowerPlantData_ElectricityProduction:
-                    int orig_PowerPlantData_ElectricityProduction =
-                        powerPlantData.m_ElectricityProduction;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_PowerPlantData_ElectricityProduction
-                    );
+                    originalValue =
+                        p_powerPlant != null
+                            ? UVTHelper.ConvertToLong(p_powerPlant.m_ElectricityProduction)
+                            : UVTHelper.ConvertToLong(powerPlantData.m_ElectricityProduction);
                     powerPlantData.m_ElectricityProduction = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, powerPlantData);
                     return true;
 
                 case UpdateValueType.PrisonData_PrisonVanCapacity:
-                    int orig_PrisonData_PrisonVanCapacity = prisonData.m_PrisonVanCapacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_PrisonData_PrisonVanCapacity);
+                    originalValue =
+                        p_prison != null
+                            ? UVTHelper.ConvertToLong(p_prison.m_PrisonVanCapacity)
+                            : UVTHelper.ConvertToLong(prisonData.m_PrisonVanCapacity);
                     prisonData.m_PrisonVanCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, prisonData);
                     return true;
 
                 case UpdateValueType.PrisonData_PrisonerCapacity:
-                    int orig_PrisonData_PrisonerCapacity = prisonData.m_PrisonerCapacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_PrisonData_PrisonerCapacity);
+                    originalValue =
+                        p_prison != null
+                            ? UVTHelper.ConvertToLong(p_prison.m_PrisonerCapacity)
+                            : UVTHelper.ConvertToLong(prisonData.m_PrisonerCapacity);
                     prisonData.m_PrisonerCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, prisonData);
                     return true;
 
                 case UpdateValueType.PrisonData_PrisonerWellbeing:
-                    sbyte orig_PrisonData_PrisonerWellbeing = prisonData.m_PrisonerWellbeing;
-                    originalValue = UVTHelper.ConvertToLong(orig_PrisonData_PrisonerWellbeing);
+                    originalValue =
+                        p_prison != null
+                            ? UVTHelper.ConvertToLong(p_prison.m_PrisonerWellbeing)
+                            : UVTHelper.ConvertToLong(prisonData.m_PrisonerWellbeing);
                     prisonData.m_PrisonerWellbeing = UVTHelper.ConvertToSByte(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, prisonData);
                     return true;
 
                 case UpdateValueType.PrisonData_PrisonerHealth:
-                    sbyte orig_PrisonData_PrisonerHealth = prisonData.m_PrisonerHealth;
-                    originalValue = UVTHelper.ConvertToLong(orig_PrisonData_PrisonerHealth);
+                    originalValue =
+                        p_prison != null
+                            ? UVTHelper.ConvertToLong(p_prison.m_PrisonerHealth)
+                            : UVTHelper.ConvertToLong(prisonData.m_PrisonerHealth);
                     prisonData.m_PrisonerHealth = UVTHelper.ConvertToSByte(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, prisonData);
                     return true;
 
                 case UpdateValueType.SchoolData_StudentCapacity:
-                    int orig_SchoolData_StudentCapacity = schoolData.m_StudentCapacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_SchoolData_StudentCapacity);
+                    originalValue =
+                        p_school != null
+                            ? UVTHelper.ConvertToLong(p_school.m_StudentCapacity)
+                            : UVTHelper.ConvertToLong(schoolData.m_StudentCapacity);
                     schoolData.m_StudentCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, schoolData);
                     return true;
 
                 case UpdateValueType.SchoolData_GraduationModifier:
-                    float orig_SchoolData_GraduationModifier = schoolData.m_GraduationModifier;
-                    originalValue = UVTHelper.ConvertToLong(orig_SchoolData_GraduationModifier);
+                    originalValue =
+                        p_school != null
+                            ? UVTHelper.ConvertToLong(p_school.m_GraduationModifier)
+                            : UVTHelper.ConvertToLong(schoolData.m_GraduationModifier);
                     schoolData.m_GraduationModifier = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, schoolData);
                     return true;
 
                 case UpdateValueType.SchoolData_EducationLevel:
-                    byte orig_SchoolData_EducationLevel = schoolData.m_EducationLevel;
-                    originalValue = UVTHelper.ConvertToLong(orig_SchoolData_EducationLevel);
+                    originalValue =
+                        p_school != null
+                            ? UVTHelper.ConvertToLong((int)p_school.m_Level)
+                            : UVTHelper.ConvertToLong(schoolData.m_EducationLevel);
                     schoolData.m_EducationLevel = UVTHelper.ConvertToByte(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, schoolData);
                     return true;
 
                 case UpdateValueType.SchoolData_StudentWellbeing:
-                    sbyte orig_SchoolData_StudentWellbeing = schoolData.m_StudentWellbeing;
-                    originalValue = UVTHelper.ConvertToLong(orig_SchoolData_StudentWellbeing);
+                    originalValue =
+                        p_school != null
+                            ? UVTHelper.ConvertToLong(p_school.m_StudentWellbeing)
+                            : UVTHelper.ConvertToLong(schoolData.m_StudentWellbeing);
                     schoolData.m_StudentWellbeing = UVTHelper.ConvertToSByte(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, schoolData);
                     return true;
 
                 case UpdateValueType.SchoolData_StudentHealth:
-                    sbyte orig_SchoolData_StudentHealth = schoolData.m_StudentHealth;
-                    originalValue = UVTHelper.ConvertToLong(orig_SchoolData_StudentHealth);
+                    originalValue =
+                        p_school != null
+                            ? UVTHelper.ConvertToLong(p_school.m_StudentHealth)
+                            : UVTHelper.ConvertToLong(schoolData.m_StudentHealth);
                     schoolData.m_StudentHealth = UVTHelper.ConvertToSByte(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, schoolData);
                     return true;
 
                 case UpdateValueType.SewageOutletData_Capacity:
-                    int orig_SewageOutletData_Capacity = sewageOutletData.m_Capacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_SewageOutletData_Capacity);
+                    originalValue =
+                        p_sewageOutlet != null
+                            ? UVTHelper.ConvertToLong(p_sewageOutlet.m_Capacity)
+                            : UVTHelper.ConvertToLong(sewageOutletData.m_Capacity);
                     sewageOutletData.m_Capacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, sewageOutletData);
                     return true;
 
                 case UpdateValueType.SewageOutletData_Purification:
-                    float orig_SewageOutletData_Purification = sewageOutletData.m_Purification;
-                    originalValue = UVTHelper.ConvertToLong(orig_SewageOutletData_Purification);
+                    originalValue =
+                        p_sewageOutlet != null
+                            ? UVTHelper.ConvertToLong(p_sewageOutlet.m_Purification)
+                            : UVTHelper.ConvertToLong(sewageOutletData.m_Purification);
                     sewageOutletData.m_Purification = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, sewageOutletData);
                     return true;
 
                 case UpdateValueType.SolarPoweredData_Production:
-                    int orig_SolarPoweredData_Production = solarPoweredData.m_Production;
-                    originalValue = UVTHelper.ConvertToLong(orig_SolarPoweredData_Production);
+                    originalValue =
+                        p_solarPowered != null
+                            ? UVTHelper.ConvertToLong(p_solarPowered.m_Production)
+                            : UVTHelper.ConvertToLong(solarPoweredData.m_Production);
                     solarPoweredData.m_Production = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, solarPoweredData);
                     return true;
 
                 case UpdateValueType.SpawnableBuildingData_Level:
-                    byte orig_SpawnableBuildingData_Level = spawnableBuildingData.m_Level;
-                    originalValue = UVTHelper.ConvertToLong(orig_SpawnableBuildingData_Level);
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     spawnableBuildingData.m_Level = UVTHelper.ConvertToByte(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, spawnableBuildingData);
                     return true;
 
-                case UpdateValueType.StorageCompanyData_StoredResources:
-                    Resource orig_StorageCompanyData_StoredResources =
-                        storageCompanyData.m_StoredResources;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (ulong)orig_StorageCompanyData_StoredResources
-                    );
-                    storageCompanyData.m_StoredResources = (Resource)modifiedValue;
-                    EntityManager.SetOrAdd(selectedPrefab, storageCompanyData);
-                    return true;
-
                 case UpdateValueType.StorageCompanyData_TransportInterval:
-                    int2 orig_StorageCompanyData_TransportInterval =
-                        storageCompanyData.m_TransportInterval;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_StorageCompanyData_TransportInterval
-                    );
+                    originalValue =
+                        p_cargoTransportStation != null
+                            ? UVTHelper.ConvertToLong(p_cargoTransportStation.m_TransportInterval)
+                            : UVTHelper.ConvertToLong(storageCompanyData.m_TransportInterval);
                     storageCompanyData.m_TransportInterval = UVTHelper.ConvertToInt2(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, storageCompanyData);
                     return true;
 
                 case UpdateValueType.TelecomFacilityData_Range:
-                    float orig_TelecomFacilityData_Range = telecomFacilityData.m_Range;
-                    originalValue = UVTHelper.ConvertToLong(orig_TelecomFacilityData_Range);
+                    originalValue =
+                        p_telecomFacility != null
+                            ? UVTHelper.ConvertToLong(p_telecomFacility.m_Range)
+                            : UVTHelper.ConvertToLong(telecomFacilityData.m_Range);
                     telecomFacilityData.m_Range = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, telecomFacilityData);
                     return true;
 
                 case UpdateValueType.TelecomFacilityData_NetworkCapacity:
-                    float orig_TelecomFacilityData_NetworkCapacity =
-                        telecomFacilityData.m_NetworkCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_TelecomFacilityData_NetworkCapacity
-                    );
+                    originalValue =
+                        p_telecomFacility != null
+                            ? UVTHelper.ConvertToLong(p_telecomFacility.m_NetworkCapacity)
+                            : UVTHelper.ConvertToLong(telecomFacilityData.m_NetworkCapacity);
                     telecomFacilityData.m_NetworkCapacity = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, telecomFacilityData);
                     return true;
 
                 case UpdateValueType.TelecomFacilityData_PenetrateTerrain:
-                    bool orig_TelecomFacilityData_PenetrateTerrain =
-                        telecomFacilityData.m_PenetrateTerrain;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_TelecomFacilityData_PenetrateTerrain
-                    );
+                    originalValue =
+                        p_telecomFacility != null
+                            ? UVTHelper.ConvertToLong(p_telecomFacility.m_PenetrateTerrain)
+                            : UVTHelper.ConvertToLong(telecomFacilityData.m_PenetrateTerrain);
                     telecomFacilityData.m_PenetrateTerrain = UVTHelper.ConvertToBool(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, telecomFacilityData);
                     return true;
 
                 case UpdateValueType.TransportDepotData_TransportType:
-                    TransportType orig_TransportDepotData_TransportType =
-                        transportDepotData.m_TransportType;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_TransportDepotData_TransportType
-                    );
+                    originalValue =
+                        p_transportDepot != null
+                            ? UVTHelper.ConvertToLong((int)p_transportDepot.m_TransportType)
+                            : UVTHelper.ConvertToLong((int)transportDepotData.m_TransportType);
                     transportDepotData.m_TransportType = (TransportType)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, transportDepotData);
                     return true;
 
                 case UpdateValueType.TransportDepotData_EnergyTypes:
-                    EnergyTypes orig_TransportDepotData_EnergyTypes =
-                        transportDepotData.m_EnergyTypes;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_TransportDepotData_EnergyTypes
-                    );
+                    originalValue =
+                        p_transportDepot != null
+                            ? UVTHelper.ConvertToLong((int)p_transportDepot.m_EnergyTypes)
+                            : UVTHelper.ConvertToLong((int)transportDepotData.m_EnergyTypes);
                     transportDepotData.m_EnergyTypes = (EnergyTypes)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, transportDepotData);
                     return true;
 
                 case UpdateValueType.TransportDepotData_SizeClass:
-                    SizeClass orig_TransportDepotData_SizeClass = transportDepotData.m_SizeClass;
-                    originalValue = UVTHelper.ConvertToLong((int)orig_TransportDepotData_SizeClass);
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     transportDepotData.m_SizeClass = (SizeClass)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, transportDepotData);
                     return true;
 
                 case UpdateValueType.TransportDepotData_DispatchCenter:
-                    bool orig_TransportDepotData_DispatchCenter =
-                        transportDepotData.m_DispatchCenter;
-                    originalValue = UVTHelper.ConvertToLong(orig_TransportDepotData_DispatchCenter);
+                    originalValue =
+                        p_transportDepot != null
+                            ? UVTHelper.ConvertToLong(p_transportDepot.m_DispatchCenter)
+                            : UVTHelper.ConvertToLong(transportDepotData.m_DispatchCenter);
                     transportDepotData.m_DispatchCenter = UVTHelper.ConvertToBool(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, transportDepotData);
                     return true;
 
                 case UpdateValueType.TransportDepotData_VehicleCapacity:
-                    int orig_TransportDepotData_VehicleCapacity =
-                        transportDepotData.m_VehicleCapacity;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_TransportDepotData_VehicleCapacity
-                    );
+                    originalValue =
+                        p_transportDepot != null
+                            ? UVTHelper.ConvertToLong(p_transportDepot.m_VehicleCapacity)
+                            : UVTHelper.ConvertToLong(transportDepotData.m_VehicleCapacity);
                     transportDepotData.m_VehicleCapacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, transportDepotData);
                     return true;
 
                 case UpdateValueType.TransportDepotData_ProductionDuration:
-                    float orig_TransportDepotData_ProductionDuration =
-                        transportDepotData.m_ProductionDuration;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_TransportDepotData_ProductionDuration
-                    );
+                    originalValue =
+                        p_transportDepot != null
+                            ? UVTHelper.ConvertToLong(p_transportDepot.m_ProductionDuration)
+                            : UVTHelper.ConvertToLong(transportDepotData.m_ProductionDuration);
                     transportDepotData.m_ProductionDuration = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -1048,11 +1101,10 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.TransportDepotData_MaintenanceDuration:
-                    float orig_TransportDepotData_MaintenanceDuration =
-                        transportDepotData.m_MaintenanceDuration;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_TransportDepotData_MaintenanceDuration
-                    );
+                    originalValue =
+                        p_transportDepot != null
+                            ? UVTHelper.ConvertToLong(p_transportDepot.m_MaintenanceDuration)
+                            : UVTHelper.ConvertToLong(transportDepotData.m_MaintenanceDuration);
                     transportDepotData.m_MaintenanceDuration = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -1060,103 +1112,90 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.TransportStationData_ComfortFactor:
-                    float orig_TransportStationData_ComfortFactor =
-                        transportStationData.m_ComfortFactor;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_TransportStationData_ComfortFactor
-                    );
+                    originalValue =
+                        p_transportStation != null
+                            ? UVTHelper.ConvertToLong(p_transportStation.m_ComfortFactor)
+                            : UVTHelper.ConvertToLong(transportStationData.m_ComfortFactor);
                     transportStationData.m_ComfortFactor = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, transportStationData);
                     return true;
 
                 case UpdateValueType.TransportStationData_LoadingFactor:
-                    float orig_TransportStationData_LoadingFactor =
-                        transportStationData.m_LoadingFactor;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_TransportStationData_LoadingFactor
-                    );
+                    originalValue =
+                        p_cargoTransportStation != null
+                            ? UVTHelper.ConvertToLong(p_cargoTransportStation.m_LoadingFactor)
+                            : UVTHelper.ConvertToLong(transportStationData.m_LoadingFactor);
                     transportStationData.m_LoadingFactor = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, transportStationData);
                     return true;
 
                 case UpdateValueType.TransportStationData_CarRefuelTypes:
-                    EnergyTypes orig_TransportStationData_CarRefuelTypes =
-                        transportStationData.m_CarRefuelTypes;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_TransportStationData_CarRefuelTypes
-                    );
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     transportStationData.m_CarRefuelTypes = (EnergyTypes)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, transportStationData);
                     return true;
 
                 case UpdateValueType.TransportStationData_TrainRefuelTypes:
-                    EnergyTypes orig_TransportStationData_TrainRefuelTypes =
-                        transportStationData.m_TrainRefuelTypes;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_TransportStationData_TrainRefuelTypes
-                    );
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     transportStationData.m_TrainRefuelTypes = (EnergyTypes)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, transportStationData);
                     return true;
 
                 case UpdateValueType.TransportStationData_WatercraftRefuelTypes:
-                    EnergyTypes orig_TransportStationData_WatercraftRefuelTypes =
-                        transportStationData.m_WatercraftRefuelTypes;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_TransportStationData_WatercraftRefuelTypes
-                    );
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     transportStationData.m_WatercraftRefuelTypes = (EnergyTypes)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, transportStationData);
                     return true;
 
                 case UpdateValueType.TransportStationData_AircraftRefuelTypes:
-                    EnergyTypes orig_TransportStationData_AircraftRefuelTypes =
-                        transportStationData.m_AircraftRefuelTypes;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_TransportStationData_AircraftRefuelTypes
-                    );
+                    originalValue = AlternateGetOriginal(prefabBase, valueType);
                     transportStationData.m_AircraftRefuelTypes = (EnergyTypes)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, transportStationData);
                     return true;
 
                 case UpdateValueType.WaterPoweredData_ProductionFactor:
-                    float orig_WaterPoweredData_ProductionFactor =
-                        waterPoweredData.m_ProductionFactor;
-                    originalValue = UVTHelper.ConvertToLong(orig_WaterPoweredData_ProductionFactor);
+                    originalValue =
+                        p_waterPowered != null
+                            ? UVTHelper.ConvertToLong(p_waterPowered.m_ProductionFactor)
+                            : UVTHelper.ConvertToLong(waterPoweredData.m_ProductionFactor);
                     waterPoweredData.m_ProductionFactor = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, waterPoweredData);
                     return true;
 
                 case UpdateValueType.WaterPoweredData_CapacityFactor:
-                    float orig_WaterPoweredData_CapacityFactor = waterPoweredData.m_CapacityFactor;
-                    originalValue = UVTHelper.ConvertToLong(orig_WaterPoweredData_CapacityFactor);
+                    originalValue =
+                        p_waterPowered != null
+                            ? UVTHelper.ConvertToLong(p_waterPowered.m_CapacityFactor)
+                            : UVTHelper.ConvertToLong(waterPoweredData.m_CapacityFactor);
                     waterPoweredData.m_CapacityFactor = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, waterPoweredData);
                     return true;
 
                 case UpdateValueType.WaterPumpingStationData_Types:
-                    AllowedWaterTypes orig_WaterPumpingStationData_Types =
-                        waterPumpingStationData.m_Types;
-                    originalValue = UVTHelper.ConvertToLong(
-                        (int)orig_WaterPumpingStationData_Types
-                    );
+                    originalValue =
+                        p_waterPumpingStation != null
+                            ? UVTHelper.ConvertToLong(
+                                (int)p_waterPumpingStation.m_AllowedWaterTypes
+                            )
+                            : UVTHelper.ConvertToLong((int)waterPumpingStationData.m_Types);
                     waterPumpingStationData.m_Types = (AllowedWaterTypes)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, waterPumpingStationData);
                     return true;
 
                 case UpdateValueType.WaterPumpingStationData_Capacity:
-                    int orig_WaterPumpingStationData_Capacity = waterPumpingStationData.m_Capacity;
-                    originalValue = UVTHelper.ConvertToLong(orig_WaterPumpingStationData_Capacity);
+                    originalValue =
+                        p_waterPumpingStation != null
+                            ? UVTHelper.ConvertToLong(p_waterPumpingStation.m_Capacity)
+                            : UVTHelper.ConvertToLong(waterPumpingStationData.m_Capacity);
                     waterPumpingStationData.m_Capacity = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, waterPumpingStationData);
                     return true;
 
                 case UpdateValueType.WaterPumpingStationData_Purification:
-                    float orig_WaterPumpingStationData_Purification =
-                        waterPumpingStationData.m_Purification;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_WaterPumpingStationData_Purification
-                    );
+                    originalValue =
+                        p_waterPumpingStation != null
+                            ? UVTHelper.ConvertToLong(p_waterPumpingStation.m_Purification)
+                            : UVTHelper.ConvertToLong(waterPumpingStationData.m_Purification);
                     waterPumpingStationData.m_Purification = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -1164,40 +1203,47 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.WindPoweredData_MaximumWind:
-                    float orig_WindPoweredData_MaximumWind = windPoweredData.m_MaximumWind;
-                    originalValue = UVTHelper.ConvertToLong(orig_WindPoweredData_MaximumWind);
+                    originalValue =
+                        p_windPowered != null
+                            ? UVTHelper.ConvertToLong(p_windPowered.m_MaximumWind)
+                            : UVTHelper.ConvertToLong(windPoweredData.m_MaximumWind);
                     windPoweredData.m_MaximumWind = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, windPoweredData);
                     return true;
 
                 case UpdateValueType.WindPoweredData_Production:
-                    int orig_WindPoweredData_Production = windPoweredData.m_Production;
-                    originalValue = UVTHelper.ConvertToLong(orig_WindPoweredData_Production);
+                    originalValue =
+                        p_windPowered != null
+                            ? UVTHelper.ConvertToLong(p_windPowered.m_Production)
+                            : UVTHelper.ConvertToLong(windPoweredData.m_Production);
                     windPoweredData.m_Production = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, windPoweredData);
                     return true;
 
                 case UpdateValueType.WorkplaceData_Complexity:
-                    WorkplaceComplexity orig_WorkplaceData_Complexity = workplaceData.m_Complexity;
-                    originalValue = UVTHelper.ConvertToLong((int)orig_WorkplaceData_Complexity);
+                    originalValue =
+                        p_workplace != null
+                            ? UVTHelper.ConvertToLong((int)p_workplace.m_Complexity)
+                            : UVTHelper.ConvertToLong((int)workplaceData.m_Complexity);
                     workplaceData.m_Complexity = (WorkplaceComplexity)modifiedValue;
                     EntityManager.SetOrAdd(selectedPrefab, workplaceData);
                     return true;
 
                 case UpdateValueType.WorkplaceData_MaxWorkers:
-                    int orig_WorkplaceData_MaxWorkers = workplaceData.m_MaxWorkers;
-                    originalValue = UVTHelper.ConvertToLong(orig_WorkplaceData_MaxWorkers);
+                    originalValue =
+                        p_workplace != null
+                            ? UVTHelper.ConvertToLong(p_workplace.m_Workplaces)
+                            : UVTHelper.ConvertToLong(workplaceData.m_MaxWorkers);
                     workplaceData.m_MaxWorkers = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, workplaceData);
                     AdditionalPostApply(selectedPrefab, modifiedValue, valueType);
                     return true;
 
                 case UpdateValueType.WorkplaceData_EveningShiftProbability:
-                    float orig_WorkplaceData_EveningShiftProbability =
-                        workplaceData.m_EveningShiftProbability;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_WorkplaceData_EveningShiftProbability
-                    );
+                    originalValue =
+                        p_workplace != null
+                            ? UVTHelper.ConvertToLong(p_workplace.m_EveningShiftProbability)
+                            : UVTHelper.ConvertToLong(workplaceData.m_EveningShiftProbability);
                     workplaceData.m_EveningShiftProbability = UVTHelper.ConvertToFloat(
                         modifiedValue
                     );
@@ -1205,26 +1251,28 @@ namespace AdvancedBuildingControl.Systems
                     return true;
 
                 case UpdateValueType.WorkplaceData_NightShiftProbability:
-                    float orig_WorkplaceData_NightShiftProbability =
-                        workplaceData.m_NightShiftProbability;
-                    originalValue = UVTHelper.ConvertToLong(
-                        orig_WorkplaceData_NightShiftProbability
-                    );
+                    originalValue =
+                        p_workplace != null
+                            ? UVTHelper.ConvertToLong(p_workplace.m_NightShiftProbability)
+                            : UVTHelper.ConvertToLong(workplaceData.m_NightShiftProbability);
                     workplaceData.m_NightShiftProbability = UVTHelper.ConvertToFloat(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, workplaceData);
                     return true;
 
                 case UpdateValueType.WorkplaceData_MinimumWorkersLimit:
-                    int orig_WorkplaceData_MinimumWorkersLimit =
-                        workplaceData.m_MinimumWorkersLimit;
-                    originalValue = UVTHelper.ConvertToLong(orig_WorkplaceData_MinimumWorkersLimit);
+                    originalValue =
+                        p_workplace != null
+                            ? UVTHelper.ConvertToLong(p_workplace.m_MinimumWorkersLimit)
+                            : UVTHelper.ConvertToLong(workplaceData.m_MinimumWorkersLimit);
                     workplaceData.m_MinimumWorkersLimit = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, workplaceData);
                     return true;
 
                 case UpdateValueType.WorkplaceData_WorkConditions:
-                    int orig_WorkplaceData_WorkConditions = workplaceData.m_WorkConditions;
-                    originalValue = UVTHelper.ConvertToLong(orig_WorkplaceData_WorkConditions);
+                    originalValue =
+                        p_workplace != null
+                            ? UVTHelper.ConvertToLong(p_workplace.m_WorkConditions)
+                            : UVTHelper.ConvertToLong(workplaceData.m_WorkConditions);
                     workplaceData.m_WorkConditions = UVTHelper.ConvertToInt(modifiedValue);
                     EntityManager.SetOrAdd(selectedPrefab, workplaceData);
                     return true;

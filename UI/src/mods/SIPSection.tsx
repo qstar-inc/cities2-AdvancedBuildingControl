@@ -10,7 +10,7 @@ import {
 import { cleanupIcon, effectIcon, spIcon } from "bindings/icons";
 import { useValue } from "cs2/api";
 import { SelectedInfoSectionBase } from "cs2/bindings";
-import { FOCUS_AUTO, FocusDisabled } from "cs2/input";
+import { FocusDisabled, FOCUS_AUTO } from "cs2/input";
 import * as l10n from "cs2/l10n";
 import { PanelSection, PanelSectionRow, Tooltip } from "cs2/ui";
 import mod from "mod.json";

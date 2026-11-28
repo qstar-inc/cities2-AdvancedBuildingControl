@@ -32,11 +32,6 @@ namespace AdvancedBuildingControl.Systems
                 c.BuildingPropertyData = true;
                 c.BuildingPropertyData_ResidentialProperties =
                     buildingPropertyData.m_ResidentialProperties;
-                c.BuildingPropertyData_AllowedSold = buildingPropertyData.m_AllowedSold;
-                c.BuildingPropertyData_AllowedInput = buildingPropertyData.m_AllowedInput;
-                c.BuildingPropertyData_AllowedManufactured =
-                    buildingPropertyData.m_AllowedManufactured;
-                c.BuildingPropertyData_AllowedStored = buildingPropertyData.m_AllowedStored;
                 c.BuildingPropertyData_SpaceMultiplier = buildingPropertyData.m_SpaceMultiplier;
             }
             if (
@@ -183,6 +178,11 @@ namespace AdvancedBuildingControl.Systems
                 c.HospitalData_TreatDiseases = hospitalData.m_TreatDiseases;
                 c.HospitalData_TreatInjuries = hospitalData.m_TreatInjuries;
             }
+            if (EntityManager.TryGetComponent(selectedPrefab, out MailBoxData mailBoxData))
+            {
+                c.MailBoxData = true;
+                c.MailBoxData_MailCapacity = mailBoxData.m_MailCapacity;
+            }
             if (
                 EntityManager.TryGetComponent(
                     selectedPrefab,
@@ -293,7 +293,6 @@ namespace AdvancedBuildingControl.Systems
             )
             {
                 c.StorageCompanyData = true;
-                c.StorageCompanyData_StoredResources = storageCompanyData.m_StoredResources;
                 c.StorageCompanyData_TransportInterval = storageCompanyData.m_TransportInterval;
             }
             if (

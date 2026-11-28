@@ -1,3 +1,4 @@
+import mod from "mod.json";
 import { FindTranslation } from "shared/lang";
 import { UpdateValueType } from "types/UpdateValueType";
 
@@ -199,7 +200,7 @@ export function GetAlternateDropdownText(
 export function GetComponentTooltip(valueType: UpdateValueType) {
   const tt = FindTranslation(`CompTooltip.${valueType.toString()}`);
 
-  if (tt != `CompTooltip.${valueType.toString()}`) return tt;
+  if (tt != `${mod.id}.CompTooltip.${valueType.toString()}`) return tt;
 
   return "No Tooltip Yet";
 }

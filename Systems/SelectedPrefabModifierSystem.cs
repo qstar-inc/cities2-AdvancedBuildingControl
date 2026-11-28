@@ -9,6 +9,7 @@ using Game;
 using Game.Agents;
 using Game.Common;
 using Game.Prefabs;
+using Game.Vehicles;
 using StarQ.Shared.Extensions;
 using Unity.Collections;
 using Unity.Entities;
@@ -17,6 +18,7 @@ namespace AdvancedBuildingControl.Systems
 {
     public partial class SelectedPrefabModifierSystem : GameSystemBase
     {
+        public PrefabSystem PrefabSystem => WorldHelper.PrefabSystem;
         public ModifiedPrefabBufferSystem modifiedPrefabBufferSystem;
 
         public Dictionary<Entity, CreatedEntitiesData> localEntities;
@@ -41,7 +43,16 @@ namespace AdvancedBuildingControl.Systems
         {
             try
             {
-                string pName = PrefabHelper.GetPrefabName(selectedPrefab);
+                if (!PrefabSystem.TryGetPrefab(selectedPrefab, out PrefabBase prefabBase))
+                {
+                    LogHelper.SendLog(
+                        $"Prefab not found for {selectedPrefab} to set {valueType} as {value}",
+                        LogLevel.DEVD
+                    );
+                    return;
+                }
+
+                string pName = prefabBase.name;
                 LogHelper.SendLog(
                     $"Starting modify for {pName}: {valueType}, {value}",
                     LogLevel.DEVD
@@ -66,7 +77,15 @@ namespace AdvancedBuildingControl.Systems
                     LogLevel.DEVD
                 );
 
-                if (!TryApply(selectedPrefab, valueType, modifiedValue, out long originalValue))
+                if (
+                    !TryApply(
+                        selectedPrefab,
+                        prefabBase,
+                        valueType,
+                        modifiedValue,
+                        out long originalValue
+                    )
+                )
                     return;
 
                 ModifiedPrefab entry;
@@ -269,6 +288,138 @@ namespace AdvancedBuildingControl.Systems
             }
         }
 
+        public long AlternateGetOriginal(PrefabBase prefabBase, UpdateValueType valueType)
+        {
+            switch (valueType)
+            {
+                case UpdateValueType.ConsumptionData_Upkeep:
+                    return GetConsumption(
+                        prefabBase,
+                        valueType,
+                        c => UVTHelper.ConvertToLong(c.m_Upkeep),
+                        z => UVTHelper.ConvertToLong(z.m_Upkeep)
+                    );
+                case UpdateValueType.ConsumptionData_ElectricityConsumption:
+                    return GetConsumption(
+                        prefabBase,
+                        valueType,
+                        c => UVTHelper.ConvertToLong(c.m_ElectricityConsumption),
+                        z => UVTHelper.ConvertToLong(z.m_ElectricityConsumption)
+                    );
+                case UpdateValueType.ConsumptionData_WaterConsumption:
+                    return GetConsumption(
+                        prefabBase,
+                        valueType,
+                        c => UVTHelper.ConvertToLong(c.m_WaterConsumption),
+                        z => UVTHelper.ConvertToLong(z.m_WaterConsumption)
+                    );
+                case UpdateValueType.ConsumptionData_GarbageAccumulation:
+                    return GetConsumption(
+                        prefabBase,
+                        valueType,
+                        c => UVTHelper.ConvertToLong(c.m_GarbageAccumulation),
+                        z => UVTHelper.ConvertToLong(z.m_GarbageAccumulation)
+                    );
+                case UpdateValueType.ConsumptionData_TelecomNeed:
+                    return GetConsumption(
+                        prefabBase,
+                        valueType,
+                        c => UVTHelper.ConvertToLong(c.m_TelecomNeed),
+                        z => UVTHelper.ConvertToLong(z.m_TelecomNeed)
+                    );
+                case UpdateValueType.SpawnableBuildingData_Level:
+                    if (prefabBase.TryGet(out SpawnableBuilding sb))
+                        return UVTHelper.ConvertToLong(sb.m_Level);
+                    if (prefabBase.TryGet(out SignatureBuilding _))
+                        return UVTHelper.ConvertToLong(SignatureBuilding.kStatLevel);
+                    break;
+
+                case UpdateValueType.TransportDepotData_SizeClass:
+                    if (prefabBase.TryGet(out TransportDepot td))
+                        return UVTHelper.ConvertToLong((byte)ResolveSizeClass(td));
+                    break;
+
+                case UpdateValueType.TransportStationData_CarRefuelTypes:
+                    return GetRefuelTypes(
+                        prefabBase,
+                        s => s.m_CarRefuelTypes,
+                        c => c.m_CarRefuelTypes
+                    );
+                case UpdateValueType.TransportStationData_TrainRefuelTypes:
+                    return GetRefuelTypes(
+                        prefabBase,
+                        s => s.m_TrainRefuelTypes,
+                        c => c.m_TrainRefuelTypes
+                    );
+                case UpdateValueType.TransportStationData_WatercraftRefuelTypes:
+                    return GetRefuelTypes(
+                        prefabBase,
+                        s => s.m_WatercraftRefuelTypes,
+                        c => c.m_WatercraftRefuelTypes
+                    );
+                case UpdateValueType.TransportStationData_AircraftRefuelTypes:
+                    return GetRefuelTypes(
+                        prefabBase,
+                        s => s.m_AircraftRefuelTypes,
+                        c => c.m_AircraftRefuelTypes
+                    );
+            }
+            throw new ArgumentOutOfRangeException(
+                nameof(valueType),
+                valueType,
+                $"Unsupported value type for prefab '{prefabBase.name}'."
+            );
+        }
+
+        private static long GetConsumption(
+            PrefabBase pB,
+            UpdateValueType type,
+            Func<ServiceConsumption, long> fromService,
+            Func<ZoneServiceConsumption, long> fromZone
+        )
+        {
+            if (pB.TryGet(out ServiceConsumption cs))
+                return fromService(cs);
+
+            if (
+                pB.TryGet(out SpawnableBuilding sb)
+                && sb.m_ZoneType != null
+                && sb.m_ZoneType.TryGet(out ZoneServiceConsumption zs)
+            )
+                return fromZone(zs);
+
+            throw new ArgumentOutOfRangeException(
+                nameof(type),
+                type,
+                $"Prefab '{pB.name}' has no consumption data."
+            );
+        }
+
+        private static SizeClass ResolveSizeClass(TransportDepot td)
+        {
+            SizeClass sc = td.m_SizeClass;
+            if (sc == SizeClass.Undefined)
+                sc = (td.m_TransportType == TransportType.Taxi) ? SizeClass.Small : SizeClass.Large;
+
+            return sc;
+        }
+
+        private static long GetRefuelTypes(
+            PrefabBase prefab,
+            Func<CargoTransportStation, EnergyTypes> fromCargo,
+            Func<TransportStation, EnergyTypes> fromStation
+        )
+        {
+            EnergyTypes et = EnergyTypes.None;
+
+            if (prefab.TryGet(out CargoTransportStation cts))
+                et |= fromCargo(cts);
+            if (prefab.TryGet(out TransportStation ts))
+                et |= fromStation(ts);
+
+            return UVTHelper.ConvertToLong((int)et);
+        }
+
         public void AddChangesToDict(Entity selectedPrefab, ModifiedPrefab mods)
         {
             LogHelper.SendLog(
@@ -372,7 +523,7 @@ namespace AdvancedBuildingControl.Systems
 
             for (int i = 0; i < entries.Count; i++)
             {
-                var entry = entries[i];
+                ModifiedPrefab entry = entries[i];
                 Modify(selectedPrefab, $"(long){entry.Original}", entry.ValueType, true);
             }
             EntityManager.RemoveComponent<LocalModified>(selectedPrefab);
@@ -386,10 +537,10 @@ namespace AdvancedBuildingControl.Systems
 
         public void ResetAll()
         {
-            var qb = SystemAPI.QueryBuilder().WithAll<LocalModified>().Build();
-            var entities = qb.ToEntityArray(Allocator.Temp);
+            EntityQuery qb = SystemAPI.QueryBuilder().WithAll<LocalModified>().Build();
+            using NativeArray<Entity> entities = qb.ToEntityArray(Allocator.Temp);
 
-            foreach (var item in entities)
+            foreach (Entity item in entities)
             {
                 ResetAll(item);
             }

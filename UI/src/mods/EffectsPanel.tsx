@@ -10,14 +10,20 @@ import {
   ShowEffectOverlay,
 } from "bindings/backend";
 import { ClosePanel, effectsPanelVisibleBinding } from "bindings/frontend";
+import {
+  effectIcon,
+  modifierAbsoluteIcon,
+  modifierInverseIcon,
+  modifierRelativeIcon,
+} from "bindings/icons";
 import { useValue } from "cs2/api";
 import { Color } from "cs2/bindings";
 import { FOCUS_AUTO, FOCUS_DISABLED } from "cs2/input";
 import { Unit } from "cs2/l10n";
 import { PanelFoldout, PanelSection, PanelSectionRow } from "cs2/ui";
 import { FC, useEffect, useState } from "react";
-import { LocalModifierType } from "shared/enums/LocalModifierType";
 import { CityModifierType } from "shared/enums/CityModifierType";
+import { LocalModifierType } from "shared/enums/LocalModifierType";
 import { ModifierRadiusCombineMode } from "shared/enums/ModifierRadiusCombineMode";
 import { ModifierValueMode } from "shared/enums/ModifierValueMode";
 import { maxIcon, plusIcon, resetIcon } from "shared/icons";
@@ -29,19 +35,12 @@ import { PanelBase } from "shared/PanelBase";
 import { GetSectionOpen, SetSectionOpen } from "shared/section";
 import { ColorField, Divider, ToolButton } from "shared/vanilla";
 import commonStyle from "styles/common.module.scss";
-import effectStyle from "./EffectsPanel.module.scss";
 import {
   BldgEffectInfo,
   BldgEffectTypeInfoCity,
   BldgEffectTypeInfoLocal,
 } from "types/BldgEffectsInfo";
-import {
-  effectIcon,
-  modifierAbsoluteIcon,
-  modifierInverseIcon,
-  modifierRelativeIcon,
-} from "bindings/icons";
-import { EffectOptions } from "types/EffectOptions";
+import effectStyle from "./EffectsPanel.module.scss";
 
 interface EffectsPanelProps {
   bldgEffectInfo: BldgEffectInfo;
@@ -219,9 +218,9 @@ const BuildLocalEntries = ({
 
   return (
     <>
-      {localModis.map(type => {
-        const modifier = byType.get(type);
-        const baseName = LocalModifierType[type];
+      {localModis.map(lType => {
+        const modifier = byType.get(lType);
+        const baseName = LocalModifierType[lType];
         const title = FindTranslation(
           `Properties.LOCAL_MODIFIER[${baseName}]`,
           true,
@@ -248,7 +247,7 @@ const BuildLocalEntries = ({
                         checked={false}
                         onClick={e => e.stopPropagation()}
                         onChange={next => {
-                          SetLocalEnabled(type, next);
+                          SetLocalEnabled(lType, next);
                           SetSectionOpen(sectionKey, next);
                         }}
                       />
@@ -472,10 +471,10 @@ const BuildCityEntries = ({
 
   return (
     <>
-      {cityModis.map(type => {
-        const modifier = byType.get(type);
-        if (ignore.includes(type)) return null;
-        const baseName = CityModifierType[type];
+      {cityModis.map(cType => {
+        const modifier = byType.get(cType);
+        if (ignore.includes(cType)) return null;
+        const baseName = CityModifierType[cType];
         const title = FindTranslation(
           `Properties.CITY_MODIFIER[${baseName}]`,
           true,
@@ -502,7 +501,7 @@ const BuildCityEntries = ({
                         checked={false}
                         onClick={e => e.stopPropagation()}
                         onChange={next => {
-                          SetCityEnabled(type, next);
+                          SetCityEnabled(cType, next);
                           SetSectionOpen(sectionKey, next);
                         }}
                       />

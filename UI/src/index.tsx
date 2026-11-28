@@ -1,7 +1,6 @@
 import { ModRegistrar } from "cs2/modding";
-import { SIPSystem } from "mods/SIPSection";
-import { ABCPanelButton } from "mods/ABCPanelButton";
 import { BuildingEditorPanel } from "mods/BuildingEditorPanel";
+import { SIPSystem } from "mods/SIPSection";
 
 const register: ModRegistrar = moduleRegistry => {
   moduleRegistry.extend(
@@ -10,7 +9,7 @@ const register: ModRegistrar = moduleRegistry => {
     SIPSystem,
   );
 
-  moduleRegistry.append("UniversalModMenu", ABCPanelButton);
+  // moduleRegistry.append("UniversalModMenu", ABCPanelButton, 71);
   moduleRegistry.append("Game", BuildingEditorPanel);
 };
 

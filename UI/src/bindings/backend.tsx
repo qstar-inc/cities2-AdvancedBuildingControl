@@ -4,16 +4,16 @@ import { Color, Entity } from "cs2/bindings";
 import mod from "mod.json";
 import { CityModifierType } from "shared/enums/CityModifierType";
 import { LocalModifierType } from "shared/enums/LocalModifierType";
-import { BldgCleanupType as BldgCleanupType } from "types/BldgCleanupInfo";
+import { BldgCleanupType } from "types/BldgCleanupInfo";
 import {
   BldgEffectTypeInfoCity,
   BldgEffectTypeInfoLocal,
 } from "types/BldgEffectsInfo";
-import { EditorBuildingData } from "types/EditorBuildingData";
 import { EditorBuilding } from "types/EditorBuilding";
-import { UpdateValueType } from "types/UpdateValueType";
 import { EditorBuildingAssetPack } from "types/EditorBuildingAssetPack";
+import { EditorBuildingData } from "types/EditorBuildingData";
 import { EffectOptions } from "types/EffectOptions";
+import { UpdateValueType } from "types/UpdateValueType";
 
 export const selectedEntity = bindValue<Entity>(
   "selectedInfo",
