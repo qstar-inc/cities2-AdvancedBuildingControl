@@ -7,6 +7,7 @@ using AdvancedBuildingControl.Components;
 using AdvancedBuildingControl.Enums;
 using Game;
 using Game.City;
+using Game.UI.InGame;
 using Game.UI.Localization;
 using Newtonsoft.Json;
 using StarQ.Shared.Extensions;
@@ -38,7 +39,7 @@ namespace AdvancedBuildingControl.Systems
 
         public class BackupFormat
         {
-            public int typeName;
+            public ushort typeName;
             public long originalVal;
             public long modifiedVal;
         }
@@ -84,7 +85,7 @@ namespace AdvancedBuildingControl.Systems
                 list.Add(
                     new BackupFormat
                     {
-                        typeName = (int)entry.ValueType,
+                        typeName = (ushort)entry.ValueType,
                         originalVal = entry.Original,
                         modifiedVal = entry.Modified,
                     }
@@ -224,6 +225,8 @@ namespace AdvancedBuildingControl.Systems
                     restored++;
                 }
             }
+
+            WorldHelper.GetSystem<SelectedInfoUISystem>().RequestUpdate();
 
             LogHelper.SendLog(
                 $"Restore complete: {restored} entries restored, {skipped} prefabs skipped"

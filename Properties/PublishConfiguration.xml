@@ -34,7 +34,7 @@ In addition to the links attached on the sidebar, I'm available to contact in al
 - Cities: Skylines Official Discord: [Thread](https://discord.com/channels/263634513861541888/1572158236788924446) | [Invitation](https://discord.com/citiesskylines)
 - Cities: Skylines Modding Discord: [Thread](https://discord.com/channels/1024242828114673724/1464858378747645983) | [Invitation](https://discord.gg/q3dzd4p5Hx)
 
-Build 2.4.0 published on 2026-11-28 20:01 UTC.</LongDescription>
+Build 2.4.1 published on 2026-11-30 19:38 UTC.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.png" />
   <Screenshot Value="Properties/Screenshot01.png" />
   <Screenshot Value="Properties/Screenshot02.png" />
@@ -45,13 +45,10 @@ Build 2.4.0 published on 2026-11-28 20:01 UTC.</LongDescription>
   <Screenshot Value="Properties/Screenshot07.jpg" />
   <Tag Value="Code Mod" />
   <ForumLink Value="" />
-  <ModVersion Value="2.4.0" />
+  <ModVersion Value="2.4.1" />
   <GameVersion Value="1.6.4*" />
   <Dependency Id="74417" />
-  <ChangeLog>- [NEW] Property Customizer component: Mailbox Data
-- [ENHANCEMENT] [MAJOR] Property Customizer Resets now resets to the global value from the PrefabBase source instead of any Prefab Entity data that may be modified by other mods.
-- [REMOVE] Unused Property Customizer component props: Building Properties allowed resources and Storage Company traded resources.
-- [FIX] Brand Changer panel "Current Brand" showing prefab name instead of display name.</ChangeLog>
+  <ChangeLog>- [FIX] City Property Customizer Backup's not restoring for certain values.</ChangeLog>
   <ExternalLink Type="github" Url="https://github.com/qstar-inc/cities2-AdvancedBuildingControl" />
   <ExternalLink Type="discord" Url="https://discord.gg/U2PSjUzUuF" />
   <ExternalLink Type="buymeacoffee" Url="https://buymeacoffee.com/starq" />

@@ -1,4 +1,1 @@
-- [NEW] Property Customizer component: Mailbox Data
-- [ENHANCEMENT] [MAJOR] Property Customizer Resets now resets to the global value from the PrefabBase source instead of any Prefab Entity data that may be modified by other mods.
-- [REMOVE] Unused Property Customizer component props: Building Properties allowed resources and Storage Company traded resources.
-- [FIX] Brand Changer panel "Current Brand" showing prefab name instead of display name.
+- [FIX] City Property Customizer Backup's not restoring for certain values.
