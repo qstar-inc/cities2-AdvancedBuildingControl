@@ -1,6 +1,5 @@
 declare module "cs2/input" {
   import React$1 from "react";
-  import { CSSProperties, PropsWithChildren, ReactNode } from "react";
 
   export class FocusSymbol {
     readonly debugName: string;
@@ -516,6 +515,8 @@ declare module "cs2/input" {
   export type Action1D = (value: number) => void | boolean;
   export type Action2D = (value: Number2) => void | boolean;
   export interface InputActionsDefinition {
+    "Step Value": Action1D;
+    "Radial focus": Action2D;
     "Move Horizontal": Action1D;
     "Change Slider Value": Action1D;
     "Change Tool Option": Action1D;
@@ -572,6 +573,8 @@ declare module "cs2/input" {
     "Switch Toolmode": Action;
     "Toggle Snapping": Action;
     "Toggle Contour Lines": Action;
+    "Switch Parallel Side": Action;
+    "Mirror Placement": Action;
     "Capture Keyframe": Action;
     "Reset Property": Action;
     "Toggle Property": Action;
@@ -587,6 +590,10 @@ declare module "cs2/input" {
     "Speed 1": Action;
     "Speed 2": Action;
     "Speed 3": Action;
+    "Speed mode on": Action;
+    "Speed mode off": Action;
+    "Speed up": Action;
+    "Speed down": Action;
     Bulldozer: Action;
     "Exit Underground Mode": Action;
     "Enter Underground Mode": Action;
@@ -1003,6 +1010,5 @@ declare module "cs2/input" {
   }
 
   export { GamepadButton$1 as GamepadButton };
-
   export {};
 }

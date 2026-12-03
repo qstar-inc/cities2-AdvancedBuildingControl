@@ -89,6 +89,28 @@ declare module "cs2/l10n" {
     value: string | null;
     args: Record<string, LocElement> | null;
   }
+  export enum NameType {
+    Custom = "names.CustomName",
+    Localized = "names.LocalizedName",
+    Formatted = "names.FormattedName",
+  }
+  export type Name = CustomName | LocalizedName | FormattedName;
+  export interface CustomName extends Typed<NameType.Custom> {
+    name: string;
+  }
+  export interface LocalizedName extends Typed<NameType.Localized> {
+    nameId: string;
+  }
+  export interface FormattedName extends Typed<NameType.Formatted> {
+    nameId: string;
+    nameArgs: {
+      [key: string]: string;
+    };
+  }
+  export interface LocalizedNameProps {
+    value: Name;
+  }
+  export const LocalizedEntityName: FC<LocalizedNameProps>;
   export interface UnitSettings {
     timeFormat: TimeFormat;
     temperatureUnit: TemperatureUnit;
@@ -140,28 +162,6 @@ declare module "cs2/l10n" {
     maxMonths?: number;
   }
   export const LocalizedDuration: LocComponent<LocalizedDurationProps>;
-  export enum NameType {
-    Custom = "names.CustomName",
-    Localized = "names.LocalizedName",
-    Formatted = "names.FormattedName",
-  }
-  export type Name = CustomName | LocalizedName | FormattedName;
-  export interface CustomName extends Typed<NameType.Custom> {
-    name: string;
-  }
-  export interface LocalizedName extends Typed<NameType.Localized> {
-    nameId: string;
-  }
-  export interface FormattedName extends Typed<NameType.Formatted> {
-    nameId: string;
-    nameArgs: {
-      [key: string]: string;
-    };
-  }
-  export interface LocalizedNameProps {
-    value: Name;
-  }
-  export const LocalizedEntityName: FC<LocalizedNameProps>;
   export interface LocalizedFractionProps {
     value: number;
     total: number;
@@ -214,6 +214,5 @@ declare module "cs2/l10n" {
     LocalizedString$1 as LocalizedString,
     useCachedLocalization as useLocalization,
   };
-
   export {};
 }

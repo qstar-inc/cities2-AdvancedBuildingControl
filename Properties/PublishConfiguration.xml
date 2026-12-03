@@ -34,7 +34,7 @@ In addition to the links attached on the sidebar, I'm available to contact in al
 - Cities: Skylines Official Discord: [Thread](https://discord.com/channels/263634513861541888/1572158236788924446) | [Invitation](https://discord.com/citiesskylines)
 - Cities: Skylines Modding Discord: [Thread](https://discord.com/channels/1024242828114673724/1464858378747645983) | [Invitation](https://discord.gg/q3dzd4p5Hx)
 
-Build 2.4.1 published on 2026-11-30 19:38 UTC.</LongDescription>
+Build 2.4.2 published on 2026-12-02 15:33 UTC.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.png" />
   <Screenshot Value="Properties/Screenshot01.png" />
   <Screenshot Value="Properties/Screenshot02.png" />
@@ -45,10 +45,12 @@ Build 2.4.1 published on 2026-11-30 19:38 UTC.</LongDescription>
   <Screenshot Value="Properties/Screenshot07.jpg" />
   <Tag Value="Code Mod" />
   <ForumLink Value="" />
-  <ModVersion Value="2.4.1" />
-  <GameVersion Value="1.6.4*" />
+  <ModVersion Value="2.4.2" />
+  <GameVersion Value="1.7.0*" />
   <Dependency Id="74417" />
-  <ChangeLog>- [FIX] City Property Customizer Backup's not restoring for certain values.</ChangeLog>
+  <ChangeLog>- [FIX] Signature Building Consumption Data modification now works without Error.
+- [RECOMPILE] Game Version 1.7.0f1.
+</ChangeLog>
   <ExternalLink Type="github" Url="https://github.com/qstar-inc/cities2-AdvancedBuildingControl" />
   <ExternalLink Type="discord" Url="https://discord.gg/U2PSjUzUuF" />
   <ExternalLink Type="buymeacoffee" Url="https://buymeacoffee.com/starq" />

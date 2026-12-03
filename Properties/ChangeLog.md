@@ -1,1 +1,2 @@
-- [FIX] City Property Customizer Backup's not restoring for certain values.
+- [FIX] Signature Building Consumption Data modification now works without Error.
+- [RECOMPILE] Game Version 1.7.0f1.

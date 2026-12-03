@@ -330,8 +330,8 @@ namespace AdvancedBuildingControl.Systems
                 case UpdateValueType.SpawnableBuildingData_Level:
                     if (prefabBase.TryGet(out SpawnableBuilding sb))
                         return UVTHelper.ConvertToLong(sb.m_Level);
-                    if (prefabBase.TryGet(out SignatureBuilding _))
-                        return UVTHelper.ConvertToLong(SignatureBuilding.kStatLevel);
+                    if (prefabBase.TryGet(out PlaceableZonedBuilding _))
+                        return UVTHelper.ConvertToLong(PlaceableZonedBuilding.kLevel);
                     break;
 
                 case UpdateValueType.TransportDepotData_SizeClass:
@@ -388,10 +388,17 @@ namespace AdvancedBuildingControl.Systems
             )
                 return fromZone(zs);
 
+            if (
+                pB.TryGet(out PlaceableZonedBuilding pzb)
+                && pzb.m_ZoneType != null
+                && pzb.m_ZoneType.TryGet(out zs)
+            )
+                return fromZone(zs);
+
             throw new ArgumentOutOfRangeException(
                 nameof(type),
                 type,
-                $"Prefab '{pB.name}' has no consumption data."
+                $"Prefab '{pB.name}' has no consumption data. Either the building is corrupted or there is a bug somewhere. Please contact StarQ.s"
             );
         }
 
