@@ -34,7 +34,7 @@ In addition to the links attached on the sidebar, I'm available to contact in al
 - Cities: Skylines Official Discord: [Thread](https://discord.com/channels/263634513861541888/1572158236788924446) | [Invitation](https://discord.com/citiesskylines)
 - Cities: Skylines Modding Discord: [Thread](https://discord.com/channels/1024242828114673724/1464858378747645983) | [Invitation](https://discord.gg/q3dzd4p5Hx)
 
-Build 2.4.2 published on 2026-12-02 15:33 UTC.</LongDescription>
+Build 2.4.3 published on 2026-12-07 13:10 UTC.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.png" />
   <Screenshot Value="Properties/Screenshot01.png" />
   <Screenshot Value="Properties/Screenshot02.png" />
@@ -45,11 +45,10 @@ Build 2.4.2 published on 2026-12-02 15:33 UTC.</LongDescription>
   <Screenshot Value="Properties/Screenshot07.jpg" />
   <Tag Value="Code Mod" />
   <ForumLink Value="" />
-  <ModVersion Value="2.4.2" />
+  <ModVersion Value="2.4.3" />
   <GameVersion Value="1.7.0*" />
   <Dependency Id="74417" />
-  <ChangeLog>- [FIX] Signature Building Consumption Data modification now works without Error.
-- [RECOMPILE] Game Version 1.7.0f1.
+  <ChangeLog>- [SUPPORT] New Static Ploppables pack.
 </ChangeLog>
   <ExternalLink Type="github" Url="https://github.com/qstar-inc/cities2-AdvancedBuildingControl" />
   <ExternalLink Type="discord" Url="https://discord.gg/U2PSjUzUuF" />

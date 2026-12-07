@@ -1,2 +1,1 @@
-- [FIX] Signature Building Consumption Data modification now works without Error.
-- [RECOMPILE] Game Version 1.7.0f1.
+- [SUPPORT] New Static Ploppables pack.

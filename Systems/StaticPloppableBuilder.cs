@@ -69,9 +69,9 @@ namespace AdvancedBuildingControl.Systems
 
             if (
                 !PrefabHelper.TryGetPrefab(
-                    nameof(AssetPackPrefab),
-                    "StarQ SP01-BaseGame Pack",
-                    Colossal.Hash128.Parse("34790457835307a80af82aa68c67a333"),
+                    nameof(BuildingPrefab),
+                    "StarQ_SP Airport01",
+                    Colossal.Hash128.Parse("58bcd4f981f04fcee8b1a3d0d07dcf78"),
                     out PrefabBase _
                 )
             )
