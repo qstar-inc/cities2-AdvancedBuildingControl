@@ -58,7 +58,11 @@ namespace AdvancedBuildingControl.Systems
                 if (!EntityManager.Exists(entity) || replaceBrand == string.Empty || match == null)
                     return;
 
-                EntityManager.TryGetBuffer(entity, false, out DynamicBuffer<Renter> renters);
+                if (!EntityManager.TryGetBuffer(entity, true, out DynamicBuffer<Renter> renterBuffer))
+                    return;
+
+                // SetAndUpdate can move the building to another chunk, so loop over a copy.
+                using NativeArray<Renter> renters = renterBuffer.ToNativeArray(Allocator.Temp);
 
                 for (int i = 0; i < renters.Length; i++)
                 {
